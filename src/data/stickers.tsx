@@ -7,7 +7,7 @@ export interface StickerProps { w: number; h: number; color: string; text: strin
 export interface StickerDef {
   kind: string
   label: string
-  group: 'Flowers & leaves' | 'Hearts & stars' | 'Little creatures' | 'Vintage stamps' | 'Tape & clips' | 'Arrows & doodles' | 'Handwritten labels'
+  group: 'Trail & gym' | 'Flowers & leaves' | 'Hearts & stars' | 'Little creatures' | 'Vintage stamps' | 'Tape & clips' | 'Arrows & doodles' | 'Handwritten labels'
   tray: 'sticker' | 'decor'
   w: number
   h: number
@@ -148,6 +148,39 @@ const Airmail = ({ w, h, color, text }: StickerProps) => (
     <text x={w / 2} y={h / 2} dominantBaseline="central" textAnchor="middle" fontFamily={FONTS.fell.css} fontStyle="italic" fontSize={Math.min(h * 0.42, w * 0.15)} fill={color} letterSpacing="1.500">{text}</text></Free>
 )
 
+const Compass = ({ color }: StickerProps) => (
+  <Fit box="-60 -60 120 120">
+    <circle r="56" fill={color} /><circle r="56" fill="none" stroke="#23282c" strokeOpacity=".35" strokeWidth="2" /><circle r="45" fill="#f3ecdc" /><circle r="45" fill="none" stroke="#23282c" strokeOpacity=".3" strokeWidth="1.500" />
+    {ring(24, (i, a) => <path key={i} d={`M0 -42V${i % 6 ? -38 : -33}`} transform={`rotate(${a})`} stroke="#23282c" strokeWidth={i % 6 ? 1.2 : 3} {...PEN} />)}
+    <g transform="rotate(32)"><path d="M0 -34L8 0H-8Z" fill="#a8451c" /><path d="M0 34L8 0H-8Z" fill="#33424d" /><path d="M0 -34L8 0H0ZM0 34L-8 0H0Z" fill="#fff" opacity=".2" /></g><circle r="4" fill={color} stroke="#23282c" strokeWidth="1.500" />
+    <path d="M-46 -22A52 52 0 0 1 -14 -49" stroke="#fff" strokeOpacity=".55" strokeWidth="3" {...PEN} />
+  </Fit>
+)
+const Peaks = ({ color }: StickerProps) => (
+  <Fit box="0 0 150 100">
+    <path d="M58 96L104 22L148 96Z" fill={color} /><path d="M104 22L148 96H112Z" fill="#14202a" opacity=".22" /><path d="M104 22L120 49L110 45L104 54L96 44L88 48Z" fill="#f6f1e5" />
+    <path d="M2 96L54 8L106 96Z" fill={color} /><path d="M54 8L106 96H64Z" fill="#14202a" opacity=".3" /><path d="M54 8L74 42L62 37L54 49L44 37L34 42Z" fill="#f6f1e5" />
+  </Fit>
+)
+const Pine = ({ color }: StickerProps) => (
+  <Fit box="0 0 100 170">
+    <path d="M44 134H56V168H44Z" fill="#6b4a33" />
+    {[[96, 48, 88], [62, 40, 76], [30, 31, 64], [2, 21, 48]].map(([y, half, tall]) => <g key={y}><path d={`M50 ${y}L${50 + half} ${y + tall * 0.62}L50 ${y + tall * 0.52}L${50 - half} ${y + tall * 0.62}Z`} fill={color} /><path d={`M50 ${y}L${50 + half} ${y + tall * 0.62}L50 ${y + tall * 0.52}Z`} fill="#14201a" opacity=".24" /></g>)}
+  </Fit>
+)
+const Anchor = ({ color }: StickerProps) => (
+  <Fit box="0 0 100 120">
+    {['#14202a', color].map((c, i) => <g key={c} transform={i ? undefined : 'translate(1.500 2.500)'} opacity={i ? 1 : 0.3}><circle cx="50" cy="16" r="10" stroke={c} strokeWidth="7" fill="none" /><path d="M50 27V108M30 42H70M10 72C12 98 32 108 50 110C68 108 88 98 90 72" stroke={c} strokeWidth="9" {...PEN} /><path d="M2 80L10 60L24 76ZM98 80L90 60L76 76Z" fill={c} /></g>)}
+  </Fit>
+)
+const Dumbbell = ({ color }: StickerProps) => (
+  <Fit box="0 0 160 80">
+    <rect x="40" y="34" width="80" height="12" rx="3" fill="#c9cdce" /><path d="M52 35L58 45M62 35L68 45M72 35L78 45M82 35L88 45M92 35L98 45" stroke="#23282c" strokeOpacity=".4" strokeWidth="1.500" />
+    {[[26, 6, 16, 68], [10, 16, 14, 48], [2, 32, 8, 16], [118, 6, 16, 68], [136, 16, 14, 48], [150, 32, 8, 16]].map(([x, y, w, h]) => <g key={x}><rect x={x} y={y} width={w} height={h} rx="4" fill={color} /><rect x={x + 2} y={y + 3} width="3" height={h - 6} rx="1.500" fill="#fff" opacity=".28" /></g>)}
+  </Fit>
+)
+const Bolt = ({ color }: StickerProps) => <Fit box="0 0 80 110"><path d="M48 2L8 62H34L26 108L72 42H44Z" fill={color} stroke="#23282c" strokeOpacity=".35" strokeWidth="2" strokeLinejoin="round" /><path d="M45 12L18 57" stroke="#fff" strokeOpacity=".5" strokeWidth="3" {...PEN} /></Fit>
+
 function tapePath(w: number, h: number) {
   const n = Math.max(3, Math.round(h / 6)), s = h / n
   let d = 'M4 0'
@@ -191,6 +224,10 @@ type Row = [kind: string, label: string, w: number, h: number, color: string, Ar
 const group = (name: StickerDef['group'], tray: StickerDef['tray'], rows: Row[]): StickerDef[] => rows.map(([kind, label, w, h, color, Art, text]) => ({ kind, label, w, h, color, Art, text, group: name, tray }))
 
 export const STICKERS: StickerDef[] = [
+  ...group('Trail & gym', 'sticker', [
+    ['compass', 'Compass', 110, 110, '#cf9f4a', Compass], ['peaks', 'Mountains', 138, 92, '#6f8a9b', Peaks], ['pine', 'Pine tree', 92, 156, '#7f9165', Pine],
+    ['anchor', 'Anchor', 88, 106, '#cf9f4a', Anchor], ['dumbbell', 'Dumbbell', 128, 64, '#8f999e', Dumbbell], ['bolt', 'Lightning bolt', 66, 91, '#d0793a', Bolt],
+  ]),
   ...group('Flowers & leaves', 'sticker', [
     ['daisy', 'Daisy', 100, 100, '#fdf6e6', Daisy], ['rose', 'Rose', 120, 120, '#d99a92', Rose], ['lavender', 'Lavender', 90, 190, '#a98bb0', Lavender],
     ['eucalyptus', 'Eucalyptus', 105, 200, '#93a582', Eucalyptus], ['poppies', 'Poppies', 120, 194, '#c9665a', Poppies],

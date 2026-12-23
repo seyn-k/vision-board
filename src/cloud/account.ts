@@ -4,6 +4,7 @@ import { guestStore, imageIds, local, switchStore } from '../lib/db'
 import { clearPhotos } from '../lib/images'
 import { applyRescue, closeBoard, replaceOpen, saveNow } from '../state/autosave'
 import { useBoard } from '../state/boardStore'
+import { isTheme, setTheme, type Theme } from '../state/theme'
 import { useUi } from '../state/uiStore'
 import { eraseAccount, fromEmail, remoteFor, supabase, sweepOnlinePhotos } from './supabase'
 import { syncOnce } from './sync'
@@ -96,6 +97,19 @@ function become(user: User | null) {
   }).catch((e) => console.error('Could not switch account', e))
   return changing
 }
+/** Someone arriving brings the look saved with their account. */
+function wear(s: Session | null) {
+  const look: unknown = s?.user.user_metadata?.theme
+  if (isTheme(look) && s!.user.id !== useAccount.getState().user?.id) setTheme(look)
+}
+
+/** Changes the look here at once, and in the account so other devices follow. */
+export async function chooseLook(theme: Theme) {
+  setTheme(theme)
+  if (!useAccount.getState().user) return
+  const { error } = await supabase!.auth.updateUser({ data: { theme } }).catch((error: unknown) => ({ error }))
+  if (error) useUi.getState().toast('The look changed here, but could not be saved to your account. Try again when you are online.', 'error')
+}
 const userOf = (s: Session | null): User | null => (s ? { id: s.user.id, email: s.user.email ?? '' } : null)
 
 /** Finds the signed-in person before anything is shown. Offline, it trusts the last known one. */
@@ -108,14 +122,14 @@ async function start() {
   const got = await Promise.race([supabase.auth.getSession(), slow]).catch(() => 'slow' as const)
   if (got === 'slow' || (got.error && !got.data.session)) {
     if (last) await become(last)
-  } else await become(userOf(got.data.session))
+  } else { wear(got.data.session); await become(userOf(got.data.session)) }
 
   supabase.auth.onAuthStateChange((event, session) => {
     // Runs later on purpose: the client is locked while this callback is active.
     setTimeout(() => {
       if (event === 'PASSWORD_RECOVERY') set({ dialog: 'newpass' })
       if (event === 'SIGNED_OUT') void become(null)
-      else if (session && event !== 'INITIAL_SESSION') void become(userOf(session))
+      else if (session && event !== 'INITIAL_SESSION') { wear(session); void become(userOf(session)) }
     })
   })
   if (fromEmail.recovering && useAccount.getState().user) set({ dialog: 'newpass' })

@@ -1,5 +1,6 @@
 import { SIZES, SURFACES } from '../data/papers'
 import { bounds, clamp } from '../lib/geometry'
+import { useTheme } from '../state/theme'
 import { useBoard } from '../state/boardStore'
 import type { BoardEl, SurfaceKey } from '../types'
 import { Field } from './controls'
@@ -15,6 +16,7 @@ export const refit = (els: BoardEl[], from: { w: number; h: number }, to: { w: n
 
 export function BoardSettings() {
   const doc = useBoard((s) => s.doc)!
+  const theme = useTheme((s) => s.theme)
   const { patchDoc } = useBoard.getState()
   return (
     <PanelShell title="Board settings">
@@ -26,7 +28,7 @@ export function BoardSettings() {
         {SIZES.map((s) => <button key={s.label} type="button" className="surface" aria-pressed={doc.size.w === s.w && doc.size.h === s.h}
           onClick={() => (doc.size.w !== s.w || doc.size.h !== s.h) && patchDoc({ size: { w: s.w, h: s.h }, elements: refit(doc.elements, doc.size, s) })}><b style={{ width: s.w / 42, height: s.h / 42 }} /><span>{s.label}</span></button>)}
       </div></Field>
-      <label className="switch"><input type="checkbox" checked={doc.ambient} onChange={(e) => patchDoc({ ambient: e.target.checked })} /> Drifting petals and window light</label>
+      <label className="switch"><input type="checkbox" checked={doc.ambient} onChange={(e) => patchDoc({ ambient: e.target.checked })} /> {theme === 'bold' ? 'Window light' : 'Drifting petals and window light'}</label>
     </PanelShell>
   )
 }

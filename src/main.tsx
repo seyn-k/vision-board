@@ -12,7 +12,11 @@ import '@fontsource/special-elite/latin-400.css'
 import '@fontsource/alegreya-sans/latin-400.css'
 import '@fontsource/alegreya-sans/latin-500.css'
 import '@fontsource/alegreya-sans/latin-700.css'
+import '@fontsource/oswald/latin-500.css'
+import '@fontsource/oswald/latin-600.css'
+import '@fontsource/oswald/latin-ext-500.css'
 import './index.css'
+import './state/theme'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(<App />)

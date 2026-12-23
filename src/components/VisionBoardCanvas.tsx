@@ -1,3 +1,4 @@
+import { SURFACES } from '../data/papers'
 import { AnimatePresence, motion, useTransform } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react'
 import { addFiles } from '../lib/photoActions'
@@ -107,7 +108,7 @@ export function VisionBoardCanvas() {
         <AnimatePresence>
           {doc.elements.map((el, i) => <BoardElement key={el.id} el={el} index={i} intro={intro} />)}
         </AnimatePresence>
-        {!doc.elements.length && !presenting && <div className="empty-board" data-canvas><p>A clean page.</p><p>Add a photo or a card from the tray below, or drop pictures straight onto the paper.</p></div>}
+        {!doc.elements.length && !presenting && <div className="empty-board" data-dark={SURFACES[doc.surface].dark || undefined} data-canvas><p>A clean page.</p><p>Add a photo or a card from the tray below, or drop pictures straight onto the paper.</p></div>}
         {!presenting && <SelectionOverlay />}
       </motion.div>
     </div>

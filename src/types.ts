@@ -1,7 +1,7 @@
 export type EdgeStyle = 'stamp' | 'stamp-bold' | 'scallop' | 'torn' | 'deckle' | 'ticket' | 'plain'
 export type PaperTexture = 'smooth' | 'grain' | 'linen' | 'fibre' | 'crumple'
 export type PaperPattern = 'none' | 'lines' | 'grid' | 'dots' | 'frame'
-export type FontKey = 'fell' | 'garamond' | 'caveat' | 'reenie' | 'aurore' | 'typewriter'
+export type FontKey = 'fell' | 'garamond' | 'caveat' | 'reenie' | 'aurore' | 'typewriter' | 'block'
 export type ListStyle = 'none' | 'bullet' | 'check'
 export type PhotoFrame = 'stamp' | 'polaroid' | 'torn' | 'plain'
 export type PhotoTone = 'none' | 'warm' | 'faded' | 'sepia' | 'mono'
@@ -53,6 +53,8 @@ export interface CardEl extends Base {
   pattern: PaperPattern
   edge: EdgeStyle
   align: 'left' | 'center'
+  /** Shape of the bullets; hearts when missing. */
+  mark?: 'heart' | 'square'
 }
 
 export interface TitleEl extends Base {
@@ -81,7 +83,7 @@ export interface StickerEl extends Base {
 export type BoardEl = PhotoEl | CardEl | TitleEl | StickerEl
 export type ElPatch = Partial<Omit<PhotoEl, 'type' | 'id'>> | Partial<Omit<CardEl, 'type' | 'id'>> | Partial<Omit<TitleEl, 'type' | 'id'>> | Partial<Omit<StickerEl, 'type' | 'id'>>
 
-export type SurfaceKey = 'cream' | 'linen' | 'kraft' | 'cork' | 'rose' | 'sage' | 'journal'
+export type SurfaceKey = 'cream' | 'linen' | 'kraft' | 'cork' | 'rose' | 'sage' | 'journal' | 'slate' | 'leather' | 'olive' | 'blueprint'
 
 export interface BoardDoc {
   name: string

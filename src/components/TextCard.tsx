@@ -22,9 +22,9 @@ export function useGrow(id: string, h: number, live: boolean, deps: unknown) {
   return ref
 }
 
-const Mark = ({ item, kind, size, color }: { item: ListItem; kind: 'bullet' | 'check'; size: number; color: string }) => (
+const Mark = ({ item, kind, size, color, square }: { item: ListItem; kind: 'bullet' | 'check'; size: number; color: string; square?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    {kind === 'bullet' ? <path d="M12 19C6 15 4 11.500 5 8.500C6 5.500 10.500 5.500 12 9C13.500 5.500 18 5.500 19 8.500C20 11.500 18 15 12 19Z" fill={color} fillOpacity=".25" /> : <>
+    {kind === 'bullet' && square ? <path d="M7 8.500L16 8L16.500 17L7.500 17.500Z" fill={color} /> : kind === 'bullet' ? <path d="M12 19C6 15 4 11.500 5 8.500C6 5.500 10.500 5.500 12 9C13.500 5.500 18 5.500 19 8.500C20 11.500 18 15 12 19Z" fill={color} fillOpacity=".25" /> : <>
       <path d="M4.500 5C10 4.200 15 4.400 19.600 4.600C20 9.500 19.800 14.500 19.400 19.600C14 20 9.500 19.800 4.600 19.400C4.200 14.500 4.200 10 4.500 5Z" />
       {item.done && <path d="M7.500 12.500L11.500 17L22 3" stroke="#b2615c" strokeWidth="3" />}
     </>}
@@ -52,7 +52,7 @@ export const TextCard = memo(function TextCard({ el, live = false }: { el: CardE
               {el.list === 'check' && live ? (
                 <button type="button" className="card-check" style={{ height: pitch }} aria-label={`${it.done ? 'Untick' : 'Tick'} ${it.text || 'item'}`} aria-pressed={it.done}
                   onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); toggle(it.id) }}><Mark item={it} kind="check" size={el.bodySize * 0.8} color={el.bodyColor} /></button>
-              ) : <span className="card-check" style={{ height: pitch }}><Mark item={it} kind={el.list === 'check' ? 'check' : 'bullet'} size={el.bodySize * 0.8} color={el.list === 'check' ? el.bodyColor : el.headingColor} /></span>}
+              ) : <span className="card-check" style={{ height: pitch }}><Mark item={it} square={el.mark === 'square'} kind={el.list === 'check' ? 'check' : 'bullet'} size={el.bodySize * 0.8} color={el.list === 'check' ? el.bodyColor : el.headingColor} /></span>}
               <span style={{ opacity: el.list === 'check' && it.done ? 0.62 : 1 }}>{it.text}</span>
             </div>
           ))}

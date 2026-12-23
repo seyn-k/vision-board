@@ -2,14 +2,16 @@ import { ArrowRight, Check, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STARTERS, makePhoto, makeSticker, type StarterKey } from '../data/boards'
+import { dressDoc, dressEl } from '../data/dress'
 import { IDEAS, MOST_CARDS, buildSmart, suggest, titled, type IdeaKey, type Lean } from '../data/smart'
 import { requestSync, useAccount } from '../cloud/account'
 import { local } from '../lib/db'
 import { uid } from '../lib/random'
 import { openNew, openSample, openSaved } from '../state/autosave'
+import { useTheme } from '../state/theme'
 import { useUi } from '../state/uiStore'
 import type { BoardDoc, BoardEl, BoardRecord } from '../types'
-import { AccountButton, CopyOffer } from './AccountDialogs'
+import { AccountButton, CopyOffer, LookButton } from './AccountDialogs'
 import { AmbientLayer } from './AmbientLayer'
 import { Dialog, Field, IconButton } from './controls'
 import { ElementView, StaticBoard } from './ElementView'
@@ -42,14 +44,15 @@ function NewBoard({ onClose }: { onClose: () => void }) {
   const [chosen, setChosen] = useState<StarterKey | 'smart' | null>(null)
   const [name, setName] = useState('')
   const [swaps, setSwaps] = useState<Partial<Record<IdeaKey, boolean>>>({})
-  const docs = useMemo(() => Object.fromEntries((Object.keys(STARTERS) as StarterKey[]).map((k) => [k, STARTERS[k].build()])) as Record<StarterKey, BoardDoc>, [])
+  const theme = useTheme((s) => s.theme)
+  const docs = useMemo(() => Object.fromEntries((Object.keys(STARTERS) as StarterKey[]).map((k) => [k, dressDoc(STARTERS[k].build(), theme)])) as Record<StarterKey, BoardDoc>, [theme])
   const [lean, setLean] = useState<Lean>()
   const typed = name.trim()
   const idea = useMemo(() => suggest(typed, new Date(), lean), [typed, lean])
   const offered = [...idea.picks, ...idea.more]
   const cards = offered.filter((k) => swaps[k] ?? idea.picks.includes(k)).slice(0, MOST_CARDS)
   // Rebuilt only when the cards change, so the paper does not flicker with every letter typed.
-  const base = useMemo(() => buildSmart(idea, cards), [cards.join(), idea.year, idea.subtitle]) // eslint-disable-line react-hooks/exhaustive-deps
+  const base = useMemo(() => dressDoc(buildSmart(idea, cards), theme), [theme, cards.join(), idea.year, idea.subtitle]) // eslint-disable-line react-hooks/exhaustive-deps
   const smartDoc = useMemo(() => titled(base, typed || 'My Vision Board'), [base, typed])
   // A title we understand selects its own cards, until the person chooses a page themself.
   const pick = chosen === 'smart' && !typed ? 'starter' : chosen ?? (idea.about.length ? 'smart' : 'starter')
@@ -89,12 +92,13 @@ export function WelcomeScreen() {
   const [failed, setFailed] = useState(false)
   const [making, setMaking] = useState(false)
   const [doomed, setDoomed] = useState<BoardRecord | null>(null)
-  const demo = useMemo(() => STARTERS.sample.build(), [])
+  const theme = useTheme((s) => s.theme)
+  const demo = useMemo(() => dressDoc(STARTERS.sample.build(), theme), [theme])
   const loose = useMemo(() => [
     makePhoto({ w: 190, h: 236, rot: -9, src: { kind: 'asset', url: '/samples/mountain-lake.jpg', w: 800, h: 1000 } }),
     makePhoto({ w: 214, h: 204, rot: 7, frame: 'polaroid', caption: 'just drive', src: { kind: 'asset', url: '/samples/road-trip.jpg', w: 1000, h: 800 } }),
     makeSticker('lavender', { rot: 18, w: 104, h: 218 }),
-  ], [])
+  ].map((e) => dressEl(e as BoardEl, theme, { dark: true, swap: true })), [theme])
   const user = useAccount((s) => s.user)
   const version = useAccount((s) => s.version)
   const refresh = () => local().listBoards().then(setBoards, () => setFailed(true))
@@ -110,14 +114,14 @@ export function WelcomeScreen() {
   return (
     <div className="welcome">
       <AmbientLayer on />
-      <div className="account-corner"><AccountButton /></div>
+      <div className="account-corner"><LookButton /><AccountButton /></div>
       <motion.main initial="off" animate="on" transition={{ staggerChildren: 0.12, delayChildren: 0.1 }}>
         <section className="hero">
           <div className="hero-words">
             <motion.h1 variants={rise}>The life you want, <em>pasted in.</em></motion.h1>
             <motion.p variants={rise}>Gather your photographs, write your goals on little pieces of paper, and tape them all to one page you will want to look at every day.</motion.p>
             <motion.div variants={rise} className="btn-row"><button type="button" className="btn btn-primary btn-big" onClick={() => setMaking(true)}><Plus size={19} /> Create a new board</button>
-              {boards?.[0] ? <button type="button" className="btn btn-big" onClick={() => void open(boards[0].id)}>Continue “{boards[0].doc.name || 'Untitled'}”</button> : <button type="button" className="btn btn-big" onClick={() => openSample(uid(), STARTERS.sample.build())}>Try the sample</button>}</motion.div>
+              {boards?.[0] ? <button type="button" className="btn btn-big" onClick={() => void open(boards[0].id)}>Continue “{boards[0].doc.name || 'Untitled'}”</button> : <button type="button" className="btn btn-big" onClick={() => openSample(uid(), dressDoc(STARTERS.sample.build(), theme))}>Try the sample</button>}</motion.div>
             <motion.p variants={rise} className="hero-note">{user ? 'Your boards save to your account, so you can open them on any device.' : 'Works without an account: boards stay in this browser. Sign in to open them on any device.'}</motion.p>
           </div>
           <div className="hero-board">

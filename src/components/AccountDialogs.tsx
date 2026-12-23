@@ -1,7 +1,8 @@
-import { CircleUserRound, CloudUpload, LoaderCircle, LogOut, Trash2 } from 'lucide-react'
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { copyGuestBoards, deleteAccount, guestBoardsToCopy, signOut, syncNow, useAccount, type AccountDialog } from '../cloud/account'
+import { CircleUserRound, CloudUpload, LoaderCircle, LogOut, Palette, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { chooseLook, copyGuestBoards, deleteAccount, guestBoardsToCopy, signOut, syncNow, useAccount, type AccountDialog } from '../cloud/account'
 import { supabase } from '../cloud/supabase'
+import { setTheme, useTheme, type Theme } from '../state/theme'
 import { useUi } from '../state/uiStore'
 import { Dialog, Field } from './controls'
 
@@ -39,10 +40,17 @@ const Problem = ({ text }: { text: string }) => (text ? <p className="form-error
 const MIN = 8
 const TITLES = { signin: 'Sign in', signup: 'Create your account', forgot: 'Reset your password', newpass: 'Choose a new password' }
 
+const WHO = [['male', 'Male', 'bold'], ['female', 'Female', 'soft'], ['skip', 'Rather not say', null]] as const
+
 function AuthForm({ mode }: { mode: keyof typeof TITLES }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [sent, setSent] = useState('')
+  const [who, setWho] = useState('')
+  // Picking an answer shows its look straight away; leaving without an account puts the old one back.
+  const look = useRef({ before: useTheme.getState().theme, trying: false })
+  useEffect(() => { const l = look.current; return () => { if (l.trying) setTheme(l.before) } }, [])
+  const pickWho = (key: string, theme: Theme | null) => { setWho(key); look.current.trying = true; setTheme(theme ?? look.current.before) }
   const { busy, error, run } = useTask()
   const fresh = mode === 'signup' || mode === 'newpass'
 
@@ -56,8 +64,9 @@ function AuthForm({ mode }: { mode: keyof typeof TITLES }) {
         return setSent(`If ${email.trim()} has an account, a reset link is on its way. Open it in this browser.`)
       }
       if (mode === 'signup') {
-        const r = await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: home() } })
+        const r = await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: home(), data: { theme: useTheme.getState().theme } } })
         if (r.error) throw r.error
+        look.current.trying = false
         if (!r.data.session) return setSent(`We sent a link to ${email.trim()}. Open it to finish. If you already have an account, no message will come: sign in instead.`)
       } else {
         const r = mode === 'signin' ? await auth.signInWithPassword({ email: email.trim(), password }) : await auth.updateUser({ password })
@@ -73,6 +82,9 @@ function AuthForm({ mode }: { mode: keyof typeof TITLES }) {
       {sent ? <><p>{sent}</p><div className="btn-row end"><button type="button" className="btn" onClick={() => { setSent(''); go('signin') }}>Back to sign in</button></div></> : <form onSubmit={submit}>
         {mode !== 'newpass' && <Field label="Email"><input type="email" required data-autofocus className="text-input" aria-label="Email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>}
         {mode !== 'forgot' && <Field label={fresh ? 'New password' : 'Password'} hint={fresh ? `At least ${MIN} characters` : undefined}><input type="password" required data-autofocus={mode === 'newpass' || undefined} minLength={fresh ? MIN : undefined} className="text-input" aria-label="Password" autoComplete={fresh ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>}
+        {mode === 'signup' && <fieldset className="who"><legend className="field-label">Are you male or female?</legend>
+          <div className="chips">{WHO.map(([key, label, theme]) => <label key={key} className="chip" data-on={who === key || undefined}><input type="radio" name="who" required checked={who === key} onChange={() => pickWho(key, theme)} />{label}</label>)}</div>
+          <p className="note">This only sets the look of the site. We save the look, not your answer, and you can change it at any time.</p></fieldset>}
         {mode === 'signup' && <p className="note">Your boards and photos are stored online with Supabase. Other users cannot see them, but the person who runs this site technically could. You can delete your account and everything in it at any time.</p>}
         <Problem text={error} />
         <div className="btn-row end"><Submit busy={busy}>{{ signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', newpass: 'Save password' }[mode]}</Submit></div>
@@ -84,6 +96,18 @@ function AuthForm({ mode }: { mode: keyof typeof TITLES }) {
       </form>}
     </Dialog>
   )
+}
+
+function LookChoice() {
+  const theme = useTheme((s) => s.theme)
+  return <div role="group" aria-label="Look"><p className="field-label">Look</p><div className="chips">{([['bold', 'Bold'], ['soft', 'Soft']] as const).map(([k, label]) => <button key={k} type="button" className="chip" aria-pressed={theme === k} onClick={() => void chooseLook(k)}>{label}</button>)}</div></div>
+}
+
+/** On the welcome screen, so people without an account can choose too. */
+export function LookButton() {
+  const next = useTheme((s) => s.theme) === 'bold' ? 'soft' : 'bold'
+  const label = `Switch to the ${next} look`
+  return <button type="button" className="btn look-btn" title={label} aria-label={label} onClick={() => void chooseLook(next)}><Palette size={18} /><span>{next === 'bold' ? 'Bold look' : 'Soft look'}</span></button>
 }
 
 function AccountPanel() {
@@ -107,6 +131,7 @@ function AccountPanel() {
   return (
     <Dialog title="Your account" onClose={() => go(null)}>
       <p style={{ overflowWrap: 'anywhere' }}><b>{user.email}</b><br />{state}</p>
+      <LookChoice />
       <Problem text={error} />
       <div className="btn-row">
         <button type="button" className="btn" disabled={busy || sync === 'syncing'} onClick={() => void syncNow()}><CloudUpload size={17} /> Save now</button>
