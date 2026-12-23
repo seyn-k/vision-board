@@ -266,6 +266,7 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--color-ro
 .who .chip { @apply flex cursor-pointer items-center gap-2 px-3 py-2; }
 .who .chip[data-on] { background: var(--color-ink); border-color: var(--color-ink); color: #fdf8ec; }
 .who input { width: 17px; height: 17px; accent-color: var(--color-rose); }
+.resume-link { position: fixed; z-index: 5; bottom: 16px; right: clamp(14px, 3vw, 40px); box-shadow: 0 8px 22px -8px rgb(40 25 10 / 0.6); }
 .account-corner { display: flex; gap: 8px; position: absolute; z-index: 5; top: 14px; right: clamp(14px, 3vw, 40px); }
 .account-name { @apply block truncate; max-width: 190px; }
 .form-error { @apply rounded px-3 py-2; background: #f3d6d0; color: #7d2a26; }
@@ -273,7 +274,7 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--color-ro
 
 /* ---------- Welcome ---------- */
 .welcome { position: fixed; inset: 0; overflow: hidden auto; }
-.welcome main { position: relative; color: var(--on-wall); max-width: 1360px; margin: 0 auto; padding: clamp(28px, 6vh, 72px) clamp(20px, 4vw, 64px) 70px; }
+.welcome main { position: relative; color: var(--on-wall); max-width: 1360px; margin: 0 auto; padding: clamp(28px, 6vh, 72px) clamp(20px, 4vw, 64px) 96px; }
 .hero { @apply grid items-center gap-12; grid-template-columns: minmax(320px, 5fr) 8fr; min-height: min(660px, 78vh); }
 .hero h1 { font-family: var(--display); font-size: clamp(46px, 5.4vw, 82px); line-height: 0.98; letter-spacing: -0.015em; text-wrap: balance; }
 .hero h1 em { display: block; color: var(--color-rose); }

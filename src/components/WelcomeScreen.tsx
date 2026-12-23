@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Plus, Trash2, WandSparkles } from 'lucide-react'
+import { FileText, ArrowRight, Check, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STARTERS, makePhoto, makeSticker } from '../data/boards'
@@ -95,6 +95,9 @@ function NewBoard({ onClose }: { onClose: () => void }) {
   )
 }
 
+/** The resume builder is its own site, one folder over on the same address. */
+const RESUME_BUILDER = import.meta.env.DEV ? 'http://localhost:5200/' : '../resume-builder/'
+
 export function WelcomeScreen() {
   const [boards, setBoards] = useState<BoardRecord[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -123,6 +126,7 @@ export function WelcomeScreen() {
     <div className="welcome">
       <AmbientLayer on />
       <div className="account-corner"><MusicButton className="btn" /><LookButton /><AccountButton /></div>
+      <a className="btn resume-link" href={RESUME_BUILDER}><FileText size={18} /> Want to make a resume?</a>
       <motion.main initial="off" animate="on" transition={{ staggerChildren: 0.12, delayChildren: 0.1 }}>
         <section className="hero">
           <div className="hero-words">
