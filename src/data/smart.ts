@@ -245,7 +245,7 @@ const at = (x: number, y: number, w: number, h: number, rot: number) => ({ x, y,
 /** Filled in this order, so any number of cards looks deliberate. Places left over become photo frames. */
 const PLACES = [at(404, 48, 262, 284, -2), at(690, 40, 250, 288, 1.5), at(964, 52, 262, 280, -1.5), at(468, 690, 270, 290, 2), at(850, 700, 270, 290, -2), at(1272, 412, 268, 290, 2.5), at(62, 446, 268, 290, -2.5)]
 
-function ideaCard(key: IdeaKey, year: string, place: (typeof PLACES)[number]): CardEl {
+export function ideaCard(key: IdeaKey, year: string, place: { x: number; y: number; w: number; h: number; rot: number }): CardEl {
   const i: Idea = IDEAS[key]
   const list = Array.isArray(i.words) ? i.words : null
   const heading = i.heading?.(year) ?? i.label.toUpperCase()
@@ -255,7 +255,7 @@ function ideaCard(key: IdeaKey, year: string, place: (typeof PLACES)[number]): C
 }
 
 /** Tall stickers shrink so they stay on the page. */
-function small(kind: string, x: number, y: number, rot: number) {
+export function small(kind: string, x: number, y: number, rot: number) {
   const s = makeSticker(kind, { x, y, rot })
   const k = Math.min(1, 118 / s.h)
   return { ...s, w: s.w * k, h: s.h * k }

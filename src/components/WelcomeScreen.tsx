@@ -1,9 +1,10 @@
 import { ArrowRight, Check, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { STARTERS, makePhoto, makeSticker, type StarterKey } from '../data/boards'
+import { STARTERS, makePhoto, makeSticker } from '../data/boards'
 import { dressDoc, dressEl } from '../data/dress'
 import { IDEAS, MOST_CARDS, buildSmart, suggest, titled, type IdeaKey, type Lean } from '../data/smart'
+import { GROUPS, TEMPLATES, retitle } from '../data/templates'
 import { requestSync, useAccount } from '../cloud/account'
 import { local } from '../lib/db'
 import { uid } from '../lib/random'
@@ -22,12 +23,16 @@ const rise: Variants = { off: { opacity: 0, y: 40 }, on: { opacity: 1, y: 0, tra
 function Miniature({ doc }: { doc: BoardDoc }) {
   const ref = useRef<HTMLDivElement>(null)
   const [w, setW] = useState(0)
+  // Drawn once it comes near the screen, so a long list of pages opens quickly.
+  const [seen, setSeen] = useState(false)
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width))
     ro.observe(ref.current!)
-    return () => ro.disconnect()
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setSeen(true); io.disconnect() } }, { rootMargin: '300px' })
+    io.observe(ref.current!)
+    return () => { ro.disconnect(); io.disconnect() }
   }, [])
-  return <div ref={ref} aria-hidden style={{ aspectRatio: `${doc.size.w} / ${doc.size.h}` }}>{w > 0 && <StaticBoard doc={doc} scale={w / doc.size.w} />}</div>
+  return <div ref={ref} aria-hidden style={{ aspectRatio: `${doc.size.w} / ${doc.size.h}` }}>{seen && w > 0 && <StaticBoard doc={doc} scale={w / doc.size.w} />}</div>
 }
 
 const Loose = ({ el, className }: { el: BoardEl; className: string }) => <motion.div variants={rise} aria-hidden className={`loose ${className}`}><div style={{ width: el.w, height: el.h, rotate: `${el.rot}deg`, position: 'relative' }}><ElementView el={el} /></div></motion.div>
@@ -41,11 +46,12 @@ const ago = (t: number) => {
 }
 
 function NewBoard({ onClose }: { onClose: () => void }) {
-  const [chosen, setChosen] = useState<StarterKey | 'smart' | null>(null)
+  const [chosen, setChosen] = useState<string | null>(null)
+  const [group, setGroup] = useState<(typeof GROUPS)[number]['key']>('all')
   const [name, setName] = useState('')
   const [swaps, setSwaps] = useState<Partial<Record<IdeaKey, boolean>>>({})
   const theme = useTheme((s) => s.theme)
-  const docs = useMemo(() => Object.fromEntries((Object.keys(STARTERS) as StarterKey[]).map((k) => [k, dressDoc(STARTERS[k].build(), theme)])) as Record<StarterKey, BoardDoc>, [theme])
+  const docs = useMemo(() => Object.fromEntries(TEMPLATES.map((t) => [t.key, dressDoc(t.build(), theme)])) as Record<string, BoardDoc>, [theme])
   const [lean, setLean] = useState<Lean>()
   const typed = name.trim()
   const idea = useMemo(() => suggest(typed, new Date(), lean), [typed, lean])
@@ -59,7 +65,7 @@ function NewBoard({ onClose }: { onClose: () => void }) {
   const go = () => {
     if (pick === 'smart') return void openNew(uid(), smartDoc)
     const doc = docs[pick]
-    void openNew(uid(), { ...doc, name: typed || doc.name, elements: doc.elements.map((e) => (e.type === 'title' && typed ? { ...e, text: typed.toUpperCase() } : e)) })
+    void openNew(uid(), typed ? retitle(doc, typed) : doc)
   }
   return (
     <Dialog title="Start a new board" onClose={onClose} wide>
@@ -78,10 +84,11 @@ function NewBoard({ onClose }: { onClose: () => void }) {
           </> : <p><WandSparkles size={18} /> Type a title, such as “My 2027 resolution”, and we will pick the cards for you.</p>}
         </section>
         <p className="smart-or">or start from one of these</p>
+        <div className="chips" role="group" aria-label="Kind of page">{GROUPS.map((g) => <button key={g.key} type="button" className="chip" aria-pressed={group === g.key} onClick={() => setGroup(g.key)}>{g.label}</button>)}</div>
         <div className="starter-grid" role="group" aria-label="Starting page">
-          {(Object.keys(STARTERS) as StarterKey[]).map((k) => <button key={k} type="button" className="starter" aria-pressed={pick === k} onClick={() => setChosen(k)}><Miniature doc={docs[k]} /><b>{STARTERS[k].label}</b><span>{STARTERS[k].note}</span></button>)}
+          {TEMPLATES.filter((t) => group === 'all' || t.group === group).map((t) => <button key={t.key} type="button" className="starter" aria-pressed={pick === t.key} onClick={() => setChosen(t.key)}><Miniature doc={docs[t.key]} /><b>{t.label}</b><span>{t.note}</span></button>)}
         </div>
-        <div className="btn-row end dialog-foot"><button type="submit" className="btn btn-primary btn-big">Open the scrapbook <ArrowRight size={18} /></button></div>
+        <div className="btn-row dialog-foot"><p className="note">Selected: <b>{pick === 'smart' ? 'Made for your title' : TEMPLATES.find((t) => t.key === pick)!.label}</b></p><button type="submit" className="btn btn-primary btn-big">Open the scrapbook <ArrowRight size={18} /></button></div>
       </form>
     </Dialog>
   )

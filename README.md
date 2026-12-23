@@ -25,6 +25,7 @@ Edits are saved in the browser first, then uploaded. If two devices change the s
 - `src/state`: board store with undo, UI store, autosave
 - `src/lib`: camera, geometry, paper edges, image storage, export
 - `src/data`: papers, fonts, card templates, sticker art, starter boards
+- `src/data/templates.ts`: ready-made pages in the new board window
 - `src/data/smart.ts`: picks cards from a board title by matching words, in the browser. Add subjects to `THEMES` and cards to `IDEAS`
 - `src/components`: canvas, elements, editors, viewer, toolbar
 
