@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CircleAlert, CloudCheck, CloudOff, LoaderCircle, Play, Settings2, X } from 'lucide-react'
+import { ArrowLeft, Check, CircleAlert, CloudCheck, CloudOff, Eye, LoaderCircle, Play, Settings2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useAccount } from '../cloud/account'
@@ -33,7 +33,7 @@ function SaveMark() {
   const sync = useAccount((s) => s.sync)
   const online = { idle: 'saving', syncing: 'saving', synced: 'synced', offline: 'offline', error: 'behind' } as const
   const state = local === 'saved' && user ? online[sync] : local
-  const [Icon, text] = { saved: [Check, 'Saved'], saving: [LoaderCircle, 'Saving'], error: [CircleAlert, 'Not saved'], synced: [CloudCheck, 'Saved to account'], offline: [CloudOff, 'Offline, saved here'], behind: [CloudOff, 'Saved here only'] }[state] as [typeof Check, string]
+  const [Icon, text] = { sample: [Eye, 'Sample, edit to keep it'], saved: [Check, 'Saved'], saving: [LoaderCircle, 'Saving'], error: [CircleAlert, 'Not saved'], synced: [CloudCheck, 'Saved to account'], offline: [CloudOff, 'Offline, saved here'], behind: [CloudOff, 'Saved here only'] }[state] as [typeof Check, string]
   return <span className="save-mark" data-state={state} role="status"><Icon size={14} className={state === 'saving' ? 'animate-spin' : ''} /> <span>{text}</span></span>
 }
 

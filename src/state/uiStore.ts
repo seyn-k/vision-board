@@ -12,7 +12,8 @@ interface UiState {
   lightboxId: string | null
   cropId: string | null
   presenting: boolean
-  saveState: 'saved' | 'saving' | 'error'
+  /** `sample` means the open board is only being looked at and is not stored. */
+  saveState: 'saved' | 'saving' | 'error' | 'sample'
   toasts: Toast[]
   set: (p: Partial<Omit<UiState, 'set' | 'select' | 'toast' | 'dismiss' | 'reset'>>) => void
   select: (id: string | null, panel?: Panel) => void

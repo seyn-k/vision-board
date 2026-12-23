@@ -9,7 +9,7 @@ import { useBoard } from '../state/boardStore'
 import { useUi, type Panel } from '../state/uiStore'
 
 export async function manualSave() {
-  if (!(await saveNow())) return
+  if (!(await saveNow(true))) return
   const { toast } = useUi.getState()
   if (!useAccount.getState().user) toast('Saved in this browser')
   else if (await syncNow()) toast('Saved to your account')

@@ -5,7 +5,7 @@ import { STARTERS, makePhoto, makeSticker, type StarterKey } from '../data/board
 import { requestSync, useAccount } from '../cloud/account'
 import { local } from '../lib/db'
 import { uid } from '../lib/random'
-import { openNew, openSaved } from '../state/autosave'
+import { openNew, openSample, openSaved } from '../state/autosave'
 import { useUi } from '../state/uiStore'
 import type { BoardDoc, BoardEl, BoardRecord } from '../types'
 import { AccountButton, CopyOffer } from './AccountDialogs'
@@ -92,7 +92,7 @@ export function WelcomeScreen() {
             <motion.h1 variants={rise}>The life you want, <em>pasted in.</em></motion.h1>
             <motion.p variants={rise}>Gather your photographs, write your goals on little pieces of paper, and tape them all to one page you will want to look at every day.</motion.p>
             <motion.div variants={rise} className="btn-row"><button type="button" className="btn btn-primary btn-big" onClick={() => setMaking(true)}><Plus size={19} /> Create a new board</button>
-              {boards?.[0] ? <button type="button" className="btn btn-big" onClick={() => void open(boards[0].id)}>Continue “{boards[0].doc.name || 'Untitled'}”</button> : <button type="button" className="btn btn-big" onClick={() => void openNew(uid(), STARTERS.sample.build())}>Try the sample</button>}</motion.div>
+              {boards?.[0] ? <button type="button" className="btn btn-big" onClick={() => void open(boards[0].id)}>Continue “{boards[0].doc.name || 'Untitled'}”</button> : <button type="button" className="btn btn-big" onClick={() => openSample(uid(), STARTERS.sample.build())}>Try the sample</button>}</motion.div>
             <motion.p variants={rise} className="hero-note">{user ? 'Your boards save to your account, so you can open them on any device.' : 'Works without an account: boards stay in this browser. Sign in to open them on any device.'}</motion.p>
           </div>
           <div className="hero-board">

@@ -11,16 +11,23 @@ type Rescue = BoardRecord & { owner?: string | null }
 let timer: ReturnType<typeof setTimeout> | undefined
 let queue: Promise<unknown> = Promise.resolve()
 let savedDoc: BoardDoc | null = null
+/** The sample while someone is only looking around. It becomes a real board with their first edit. */
+let sampleId: string | null = null
+const untouchedSample = () => sampleId !== null && useBoard.getState().boardId === sampleId && !useBoard.getState().past.length
 
 const snapshot = (): BoardRecord | null => {
   const { boardId, doc, createdAt } = useBoard.getState()
   return boardId && doc ? { id: boardId, doc, createdAt, updatedAt: Date.now() } : null
 }
 
-/** Writes the open board now. Resolves to false when the browser refused the write. */
-export function saveNow(): Promise<boolean> {
+/** Writes the open board now. Resolves to false when the browser refused the write. `keep` also stores an unedited sample. */
+export function saveNow(keep = false): Promise<boolean> {
   clearTimeout(timer)
-  const rec = snapshot()
+  const rec = untouchedSample() && !keep ? null : snapshot()
+  if (rec && rec.id === sampleId) {
+    sampleId = null
+    sessionStorage.setItem(OPEN, rec.id)
+  }
   if (!rec || rec.doc === savedDoc) {
     // Undoing back to the stored version leaves nothing to write.
     return queue.then(() => {
@@ -58,6 +65,15 @@ export async function openNew(id: string, doc: BoardDoc) {
   useBoard.getState().open(id, doc, createdAt)
   sessionStorage.setItem(OPEN, id)
   await saveNow()
+}
+
+/** Shows the sample without adding it to anyone's boards. */
+export function openSample(id: string, doc: BoardDoc) {
+  sampleId = id
+  savedDoc = null
+  useUi.getState().reset()
+  useUi.getState().set({ saveState: 'sample' })
+  useBoard.getState().open(id, doc, Date.now())
 }
 
 /** A closing tab can lose its last database write. This applies the synchronous copy it left behind. */
@@ -108,14 +124,14 @@ export const lastOpenId = () => sessionStorage.getItem(OPEN)
 
 export function startAutosave() {
   const unsub = useBoard.subscribe((s, p) => {
-    if (s.doc === p.doc || s.boardId !== p.boardId || !s.doc || s.doc === savedDoc) return
-    if (useUi.getState().saveState === 'saved') useUi.getState().set({ saveState: 'saving' })
+    if (s.doc === p.doc || s.boardId !== p.boardId || !s.doc || s.doc === savedDoc || untouchedSample()) return
+    if (useUi.getState().saveState !== 'error') useUi.getState().set({ saveState: 'saving' })
     clearTimeout(timer)
     timer = setTimeout(saveNow, 600)
   })
   const flush = () => {
     const rec = snapshot()
-    if (!rec || rec.doc === savedDoc) return
+    if (!rec || rec.doc === savedDoc || untouchedSample()) return
     try { localStorage.setItem(RESCUE, JSON.stringify({ ...rec, owner: local().owner })) } catch { /* The database write below still runs. */ }
     void saveNow()
   }
