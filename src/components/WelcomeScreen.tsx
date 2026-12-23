@@ -1,7 +1,8 @@
-import { ArrowRight, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STARTERS, makePhoto, makeSticker, type StarterKey } from '../data/boards'
+import { IDEAS, MOST_CARDS, buildSmart, suggest, titled, type IdeaKey } from '../data/smart'
 import { requestSync, useAccount } from '../cloud/account'
 import { local } from '../lib/db'
 import { uid } from '../lib/random'
@@ -38,22 +39,44 @@ const ago = (t: number) => {
 }
 
 function NewBoard({ onClose }: { onClose: () => void }) {
-  const [pick, setPick] = useState<StarterKey>('starter')
+  const [chosen, setChosen] = useState<StarterKey | 'smart' | null>(null)
   const [name, setName] = useState('')
+  const [swaps, setSwaps] = useState<Partial<Record<IdeaKey, boolean>>>({})
   const docs = useMemo(() => Object.fromEntries((Object.keys(STARTERS) as StarterKey[]).map((k) => [k, STARTERS[k].build()])) as Record<StarterKey, BoardDoc>, [])
+  const typed = name.trim()
+  const idea = useMemo(() => suggest(typed), [typed])
+  const offered = [...idea.picks, ...idea.more]
+  const cards = offered.filter((k) => swaps[k] ?? idea.picks.includes(k)).slice(0, MOST_CARDS)
+  // Rebuilt only when the cards change, so the paper does not flicker with every letter typed.
+  const base = useMemo(() => buildSmart(idea, cards), [cards.join(), idea.year, idea.subtitle]) // eslint-disable-line react-hooks/exhaustive-deps
+  const smartDoc = useMemo(() => titled(base, typed || 'My Vision Board'), [base, typed])
+  // A title we understand selects its own cards, until the person chooses a page themself.
+  const pick = chosen === 'smart' && !typed ? 'starter' : chosen ?? (idea.about.length ? 'smart' : 'starter')
   const go = () => {
-    const typed = name.trim()
+    if (pick === 'smart') return void openNew(uid(), smartDoc)
     const doc = docs[pick]
     void openNew(uid(), { ...doc, name: typed || doc.name, elements: doc.elements.map((e) => (e.type === 'title' && typed ? { ...e, text: typed.toUpperCase() } : e)) })
   }
   return (
     <Dialog title="Start a new board" onClose={onClose} wide>
       <form onSubmit={(e) => { e.preventDefault(); go() }}>
-        <Field label="What is it for?"><input type="text" data-autofocus className="text-input" aria-label="Board name" placeholder={STARTERS[pick].name} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></Field>
+        <Field label="What is it for?"><input type="text" data-autofocus className="text-input" aria-label="Board name" placeholder="My 2027 resolution" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></Field>
+        <section className="smart" data-on={pick === 'smart' || undefined} aria-label="Made for your title">
+          {typed ? <>
+            <button type="button" className="starter" aria-pressed={pick === 'smart'} onClick={() => setChosen('smart')}><Miniature doc={smartDoc} /><b><WandSparkles size={17} /> Made for your title</b></button>
+            <div>
+              <p aria-live="polite">{idea.about.length ? <>Cards picked for <b>{new Intl.ListFormat('en').format(idea.about)}</b>.</> : 'We could not tell what this title is about, so here is a set that suits most boards.'} Tap to add or remove.</p>
+              <div className="chips" role="group" aria-label="Cards on this page">
+                {offered.map((k) => { const on = cards.includes(k); return <button key={k} type="button" className="chip" aria-pressed={on} disabled={!on && cards.length >= MOST_CARDS} onClick={() => { setSwaps({ ...swaps, [k]: !on }); setChosen('smart') }}>{on ? <Check size={14} /> : <Plus size={14} />} {IDEAS[k].label}</button> })}
+              </div>
+            </div>
+          </> : <p><WandSparkles size={18} /> Type a title, such as “My 2027 resolution”, and we will pick the cards for you.</p>}
+        </section>
+        <p className="smart-or">or start from one of these</p>
         <div className="starter-grid" role="group" aria-label="Starting page">
-          {(Object.keys(STARTERS) as StarterKey[]).map((k) => <button key={k} type="button" className="starter" aria-pressed={pick === k} onClick={() => setPick(k)}><Miniature doc={docs[k]} /><b>{STARTERS[k].label}</b><span>{STARTERS[k].note}</span></button>)}
+          {(Object.keys(STARTERS) as StarterKey[]).map((k) => <button key={k} type="button" className="starter" aria-pressed={pick === k} onClick={() => setChosen(k)}><Miniature doc={docs[k]} /><b>{STARTERS[k].label}</b><span>{STARTERS[k].note}</span></button>)}
         </div>
-        <div className="btn-row end"><button type="submit" className="btn btn-primary btn-big">Open the scrapbook <ArrowRight size={18} /></button></div>
+        <div className="btn-row end dialog-foot"><button type="submit" className="btn btn-primary btn-big">Open the scrapbook <ArrowRight size={18} /></button></div>
       </form>
     </Dialog>
   )

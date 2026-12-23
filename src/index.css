@@ -201,10 +201,20 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: #a45450; flex:
 .dialog-paper[data-wide] { width: min(780px, calc(100vw - 24px)); }
 .dialog-paper > header { @apply flex items-center justify-between gap-3; }
 .dialog-paper form { @apply flex flex-col gap-5; }
+/* Keeps the main button in reach when the window is taller than the screen. */
+.dialog-foot { position: sticky; z-index: 1; bottom: -24px; margin: -8px -24px -24px; padding: 12px 24px 20px; background: var(--color-ivory); border-top: 1px solid var(--color-line); }
 .starter-grid { @apply grid grid-cols-1 gap-3 sm:grid-cols-3; }
 .starter { @apply flex flex-col gap-1 rounded p-2.5 text-left; background: #fffdf7; font-size: 15.5px; line-height: 1.25; box-shadow: inset 0 0 0 1px var(--color-line); }
 .starter b { @apply mt-1.5; font-size: 17px; }
 .starter span { @apply text-ink-soft; }
+.smart { @apply grid items-center gap-4 rounded p-3; background: #f1e5cd; }
+.smart:has(.starter) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.smart > p { @apply flex items-center gap-2; }
+.smart .starter b { @apply flex items-center gap-1.5; }
+.smart .chips { margin-top: 10px; }
+.smart .chip { @apply inline-flex items-center gap-1; }
+.smart .chip:disabled { opacity: 0.5; }
+.smart-or { @apply text-center text-ink-soft; margin-block: -6px; }
 .crop-stage { @apply flex min-h-40 items-center justify-center rounded p-3; background: #cbb898; }
 .crop-stage img { max-height: 50vh; max-width: 100%; display: block; }
 .crop-stage .ReactCrop__child-wrapper > img { max-height: 50vh; }
@@ -270,6 +280,7 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: #a45450; flex:
 }
 @media (max-width: 767px) {
   .welcome main { padding-top: 76px; }
+  .smart:has(.starter) { grid-template-columns: 1fr; }
   .loose { scale: 0.6; }
   .loose-a { right: -40px; top: -60px; } .loose-b { left: -50px; bottom: -70px; } .loose-c { bottom: -90px; }
   .hero-board { padding: 4% 2% 10%; }
