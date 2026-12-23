@@ -212,6 +212,7 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: #a45450; flex:
 .smart > p { @apply flex items-center gap-2; }
 .smart .starter b { @apply flex items-center gap-1.5; }
 .smart .chips { margin-top: 10px; }
+.smart-turn { padding: 6px 0; color: #8f423e; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .smart .chip { @apply inline-flex items-center gap-1; }
 .smart .chip:disabled { opacity: 0.5; }
 .smart-or { @apply text-center text-ink-soft; margin-block: -6px; }

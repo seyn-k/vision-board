@@ -100,32 +100,79 @@ export const IDEAS = {
   party: idea('Party plan', 'goals', ['The place', 'The people', 'The cake', 'The playlist']),
   before: idea('Before my next birthday', 'travel', ['See somewhere new', 'Learn something odd', 'Do one brave thing'], { bullets: true }),
   proud: idea('Proud of', 'gratitude', ['Something I survived', 'Something I made', 'Someone I became'], { bullets: true }),
+
+  highlights: idea('Highlights', 'goals', ['The best day', 'The biggest surprise', 'The moment I replay'], { bullets: true, heading: dated('MY', 'HIGHLIGHTS') }),
+  learned: idea('What it taught me', 'growth', 'I am stronger than I thought, and rest is not a reward.'),
+  thankyou: idea('Thank you to', 'gratitude', ['Who stood by me', 'Who made me laugh', 'Who showed me the way'], { bullets: true }),
+  favourites: idea('Favourites', 'travel', ['Song on repeat', 'Best meal', 'Best film or book'], { bullets: true, heading: dated('', 'FAVOURITES') }),
+  hardpart: idea('What I came through', 'affirmations', 'It was not always easy. I am still here.'),
+  carry: idea('Taking with me', 'habits', ['A habit worth keeping', 'A friend to see more', 'A lesson to remember'], { bullets: true }),
+  leave: idea('Leaving behind', 'dreams', 'The worries that never came true.'),
+  sumup: idea('In one word', 'affirmations', 'Growing', { over: { bodySize: 46 }, heading: dated('', 'IN ONE WORD') }),
+  restofyear: idea('Still to do this year', 'goals', ['One thing to finish', 'One place to go', 'One person to see']),
+  sofar: idea('Proud of so far', 'gratitude', ['Something I began', 'Something I kept up', 'Something I let go'], { bullets: true }),
+  futureme: idea('Who I will be', 'dreams', 'Calm, brave, and doing work that matters to me.', { heading: (y) => (y ? `ME IN ${y}` : 'WHO I WILL BE') }),
+  stepsthere: idea('Steps to get there', 'money', ['This year: begin', 'Next year: build', 'After that: keep going'], { bullets: true }),
+  lovedplaces: idea('Places we loved', 'travel', ['The view I still see', 'The street we got lost in', 'Where I would go back'], { bullets: true }),
+  tripstory: idea('The story we retell', 'dreams', 'The wrong turn that became the best part of the trip.'),
+  theday: idea('The day itself', 'family', 'The vows, the happy tears, and everyone dancing.'),
+  progress: idea('How far I came', 'money', ['Where I started', 'What changed', 'Where I am now'], { bullets: true }),
+  familymoments: idea('Moments together', 'family', 'Full tables, loud laughter, and one good photo.'),
 } satisfies Record<string, Idea>
 export type IdeaKey = keyof typeof IDEAS
 
 /* ---------- What a title can be about ---------- */
-interface Theme { label: string; words: string[]; cards: IdeaKey[]; subtitle: string; surface: SurfaceKey; stickers: [string, string, string]; broad?: boolean }
+interface Theme { label: string; words: string[]; cards: IdeaKey[]; subtitle: string; surface: SurfaceKey; stickers: [string, string, string]; broad?: boolean; /** Cards for when it has already happened. */ back?: IdeaKey[] }
 
 const THEMES: Theme[] = [
   { label: 'fitness', words: ['fit', 'fitness', 'gym', 'workout', 'weight', 'muscle', 'run', 'running', 'marathon', 'health', 'healthy', 'yoga', 'diet', 'exercise', 'body', 'strong', 'sport'], cards: ['workouts', 'milestones', 'meals', 'rest', 'body', 'why', 'reward'], subtitle: 'stronger, one day at a time', surface: 'sage', stickers: ['clover', 'star', 'eucalyptus'] },
-  { label: 'travel', words: ['travel', 'trip', 'vacation', 'holiday', 'journey', 'tour', 'adventure', 'backpacking', 'bucket list', 'road trip', 'world', 'visit', 'japan', 'paris', 'bali', 'goa', 'europe', 'italy', 'london', 'dubai', 'thailand', 'kerala', 'beach'], cards: ['places', 'itinerary', 'packing', 'food', 'tripfund', 'moments'], subtitle: 'somewhere new is waiting', surface: 'kraft', stickers: ['postage', 'postmark', 'butterfly'] },
+  { label: 'travel', back: ['lovedplaces', 'tripstory'], words: ['travel', 'trip', 'vacation', 'holiday', 'journey', 'tour', 'adventure', 'backpacking', 'bucket list', 'road trip', 'world', 'visit', 'japan', 'paris', 'bali', 'goa', 'europe', 'italy', 'london', 'dubai', 'thailand', 'kerala', 'beach'], cards: ['places', 'itinerary', 'packing', 'food', 'tripfund', 'moments'], subtitle: 'somewhere new is waiting', surface: 'kraft', stickers: ['postage', 'postmark', 'butterfly'] },
   { label: 'business', words: ['business', 'startup', 'company', 'entrepreneur', 'brand', 'shop', 'store', 'freelance', 'launch', 'side hustle', 'client'], cards: ['vision', 'launch', 'targets', 'customers', 'network', 'why'], subtitle: 'built from one good idea', surface: 'journal', stickers: ['star', 'sparkles', 'daisy'] },
   { label: 'career', words: ['career', 'job', 'work', 'promotion', 'office', 'interview', 'professional', 'resume', 'leadership', 'placement'], cards: ['career', 'skills', 'dreamjob', 'network', 'balance', 'firststep'], subtitle: 'work I am proud of', surface: 'journal', stickers: ['star', 'eucalyptus', 'daisy'] },
   { label: 'money', words: ['money', 'finance', 'financial', 'saving', 'save', 'budget', 'debt', 'loan', 'wealth', 'invest', 'income', 'rich'], cards: ['savings', 'budget', 'freedom', 'debt', 'earn', 'reward'], subtitle: 'a little set aside, every month', surface: 'cream', stickers: ['clover', 'star', 'eucalyptus'] },
   { label: 'studies', words: ['study', 'studies', 'exam', 'school', 'college', 'university', 'degree', 'student', 'learn', 'learning', 'semester', 'course', 'neet', 'jee', 'gate', 'upsc', 'ielts', 'gre', 'board exam'], cards: ['studyplan', 'score', 'subjects', 'focus', 'dates', 'affirmation', 'reward'], subtitle: 'one page at a time', surface: 'journal', stickers: ['star', 'bee', 'daisy'] },
-  { label: 'a wedding', words: ['wedding', 'marriage', 'marry', 'bride', 'groom', 'engagement', 'married'], cards: ['weddinglist', 'look', 'vows', 'guests', 'honeymoon', 'weddingdays'], subtitle: 'the start of our always', surface: 'rose', stickers: ['rose', 'heart', 'butterfly'] },
-  { label: 'a new baby', words: ['baby', 'pregnancy', 'pregnant', 'newborn', 'motherhood', 'fatherhood', 'nursery'], cards: ['letter', 'babylist', 'names', 'firsts', 'family', 'gratitude'], subtitle: 'small hands, big love', surface: 'rose', stickers: ['daisy', 'heart', 'bee'] },
-  { label: 'family', words: ['family', 'kids', 'children', 'parents', 'mum', 'mom', 'dad', 'siblings', 'grandparents'], cards: ['family', 'together', 'traditions', 'gratitude', 'places', 'dreams'], subtitle: 'the life we are building', surface: 'cream', stickers: ['rose', 'heart', 'daisy'] },
+  { label: 'a wedding', back: ['theday', 'vows'], words: ['wedding', 'marriage', 'marry', 'bride', 'groom', 'engagement', 'married'], cards: ['weddinglist', 'look', 'vows', 'guests', 'honeymoon', 'weddingdays'], subtitle: 'the start of our always', surface: 'rose', stickers: ['rose', 'heart', 'butterfly'] },
+  { label: 'a new baby', back: ['firsts', 'familymoments'], words: ['baby', 'pregnancy', 'pregnant', 'newborn', 'motherhood', 'fatherhood', 'nursery'], cards: ['letter', 'babylist', 'names', 'firsts', 'family', 'gratitude'], subtitle: 'small hands, big love', surface: 'rose', stickers: ['daisy', 'heart', 'bee'] },
+  { label: 'family', back: ['familymoments', 'traditions'], words: ['family', 'kids', 'children', 'parents', 'mum', 'mom', 'dad', 'siblings', 'grandparents'], cards: ['family', 'together', 'traditions', 'gratitude', 'places', 'dreams'], subtitle: 'the life we are building', surface: 'cream', stickers: ['rose', 'heart', 'daisy'] },
   { label: 'home', words: ['home', 'house', 'renovation', 'renovate', 'decor', 'apartment', 'flat', 'room', 'garden', 'interior', 'moving'], cards: ['homestyle', 'rooms', 'homelist', 'budget', 'firststep', 'gratitude'], subtitle: 'a place that feels like us', surface: 'linen', stickers: ['eucalyptus', 'lavender', 'daisy'] },
-  { label: 'love', words: ['love', 'couple', 'relationship', 'anniversary', 'boyfriend', 'girlfriend', 'husband', 'wife', 'partner', 'valentine', 'us'], cards: ['loveyou', 'dateideas', 'vows', 'places', 'together', 'moments'], subtitle: 'you and me, page by page', surface: 'rose', stickers: ['heart', 'rose', 'butterfly'] },
+  { label: 'love', back: ['loveyou', 'familymoments'], words: ['love', 'couple', 'relationship', 'anniversary', 'boyfriend', 'girlfriend', 'husband', 'wife', 'partner', 'valentine', 'us'], cards: ['loveyou', 'dateideas', 'vows', 'places', 'together', 'moments'], subtitle: 'you and me, page by page', surface: 'rose', stickers: ['heart', 'rose', 'butterfly'] },
   { label: 'creative work', words: ['art', 'artist', 'creative', 'write', 'writing', 'book', 'novel', 'music', 'song', 'paint', 'painting', 'photography', 'craft', 'design', 'youtube', 'channel', 'content', 'dance'], cards: ['projects', 'practice', 'inspiration', 'skills', 'affirmation', 'reward'], subtitle: 'make something every day', surface: 'kraft', stickers: ['sparkles', 'poppies', 'star'] },
-  { label: 'faith', words: ['faith', 'god', 'prayer', 'pray', 'spiritual', 'bible', 'quran', 'gita', 'temple', 'church', 'mosque', 'blessing'], cards: ['prayer', 'gratitude', 'service', 'word', 'letgo', 'habits'], subtitle: 'held, every day', surface: 'linen', stickers: ['lavender', 'daisy', 'star'] },
-  { label: 'a birthday', words: ['birthday', 'bday', 'turning', 'party'], cards: ['party', 'before', 'proud', 'dreams', 'gratitude', 'guests'], subtitle: 'another year of me', surface: 'rose', stickers: ['sparkles', 'heart', 'bee'] },
-  { label: 'looking after yourself', words: ['self', 'care', 'selfcare', 'glow', 'glow up', 'mindfulness', 'peace', 'healing', 'heal', 'calm', 'mental', 'happy', 'happiness', 'better me', 'best self', 'becoming', 'confidence', 'growth', 'myself'], cards: ['selfcare', 'affirmation', 'joy', 'boundaries', 'letgo', 'growth', 'habits'], subtitle: 'gently becoming myself', surface: 'sage', stickers: ['lavender', 'butterfly', 'sparkles'] },
+  { label: 'faith', back: ['gratitude'], words: ['faith', 'god', 'prayer', 'pray', 'spiritual', 'bible', 'quran', 'gita', 'temple', 'church', 'mosque', 'blessing'], cards: ['prayer', 'gratitude', 'service', 'word', 'letgo', 'habits'], subtitle: 'held, every day', surface: 'linen', stickers: ['lavender', 'daisy', 'star'] },
+  { label: 'a birthday', back: ['familymoments'], words: ['birthday', 'bday', 'turning', 'party'], cards: ['party', 'before', 'proud', 'dreams', 'gratitude', 'guests'], subtitle: 'another year of me', surface: 'rose', stickers: ['sparkles', 'heart', 'bee'] },
+  { label: 'looking after yourself', back: ['joy'], words: ['self', 'care', 'selfcare', 'glow', 'glow up', 'mindfulness', 'peace', 'healing', 'heal', 'calm', 'mental', 'happy', 'happiness', 'better me', 'best self', 'becoming', 'confidence', 'growth', 'myself'], cards: ['selfcare', 'affirmation', 'joy', 'boundaries', 'letgo', 'growth', 'habits'], subtitle: 'gently becoming myself', surface: 'sage', stickers: ['lavender', 'butterfly', 'sparkles'] },
   { label: 'a new year', words: ['new year', 'resolution', 'year', 'yearly', 'annual', 'fresh start', 'new me'], cards: ['resolutions', 'habits', 'goals', 'word', 'letgo', 'months', 'books', 'reward'], subtitle: 'a fresh page, a braver me', surface: 'cream', stickers: ['sparkles', 'clover', 'star'], broad: true },
   { label: 'goals', words: ['goal', 'plan', 'dream', 'vision', 'target', 'future', 'manifest', 'ambition', 'challenge'], cards: ['goals', 'why', 'firststep', 'habits', 'affirmation', 'reward', 'dreams'], subtitle: 'everything I am growing towards', surface: 'cream', stickers: ['star', 'butterfly', 'daisy'], broad: true },
 ]
 const ANYTHING: Theme = { label: '', words: [], cards: ['goals', 'dreams', 'habits', 'firststep', 'gratitude', 'affirmation', 'why', 'reward', 'joy'], subtitle: 'everything I am growing towards', surface: 'cream', stickers: ['daisy', 'butterfly', 'heart'] }
+
+/* ---------- Which way a year points ---------- */
+const NEW_YEAR = 'a new year'
+const YEAR_NOW: Theme = { label: 'the year so far', words: [], cards: ['restofyear', 'sofar', 'habits', 'goals', 'letgo', 'gratitude', 'word', 'reward'], subtitle: 'still time for good things', surface: 'cream', stickers: ['daisy', 'clover', 'star'], broad: true }
+const YEAR_FAR: Theme = { label: 'the years ahead', words: [], cards: ['futureme', 'stepsthere', 'dreams', 'goals', 'why', 'firststep', 'places', 'savings'], subtitle: 'the life I am walking towards', surface: 'cream', stickers: ['sparkles', 'butterfly', 'star'], broad: true }
+const LOOK_BACK: Theme = { label: 'looking back', words: [], cards: ['highlights', 'proud', 'thankyou', 'learned', 'favourites', 'sumup', 'carry', 'hardpart', 'leave'], subtitle: 'the days worth keeping', surface: 'kraft', stickers: ['postmark', 'heart', 'daisy'] }
+const REMEMBERING = /\b(memor(y|ies)|remember(ing)?|recap|review|wrapped|throwback|highlights?|look(ing)? back|lookback|reflections?|best of|goodbye|farewell|year end|end of (the )?year)\b/
+
+export type Lean = 'back' | 'ahead'
+type Stage = '' | 'back' | 'now' | 'new' | 'far'
+
+function readTime(text: string, today: Date, lean?: Lean) {
+  const now = today.getFullYear(), month = today.getMonth() + 1
+  const written = text.match(/\b(19|20)\d\d\b/g)?.map(Number) ?? []
+  if (/\blast year\b/.test(text)) written.push(now - 1)
+  if (/\bthis year\b/.test(text)) written.push(now)
+  if (/\bnext year\b/.test(text)) written.push(now + 1)
+  // "2026 to 2028" is about where it ends.
+  const y = written.length ? Math.max(...written) : 0
+  const recalls = REMEMBERING.test(text) && !/\bto make\b/.test(text) && y <= now
+  let stage: Stage = ''
+  if (lean === 'back' || (!lean && recalls)) stage = 'back'
+  else if (y > now + 1) stage = 'far'
+  else if (lean === 'ahead') stage = y ? 'new' : ''
+  else if (y) stage = y < now || (y === now && month >= 10) ? 'back' : y === now && month >= 4 ? 'now' : 'new'
+  const away = y - now
+  const note = !y ? '' : away < 0 ? `${y} has passed.` : away > 1 ? `${y} is ${away} years away.` : away === 1 ? '' : month >= 10 ? `${y} is almost over.` : month >= 4 ? `${y} is well under way.` : ''
+  return { year: y ? String(y) : '', stage, note, canTurn: !!lean || recalls || (y > 0 && y <= now) }
+}
 
 /* ---------- Reading the title ---------- */
 /** Counts single-letter slips: a missing, extra, wrong or swapped letter. */
@@ -145,6 +192,11 @@ export interface Suggestion {
   /** What the title seems to be about. Empty when nothing matched. */
   about: string[]
   year: string
+  /** What today's date says about that year, such as "2026 is almost over." */
+  note: string
+  looksBack: boolean
+  /** The date leaves room for doubt, so the person may turn the cards the other way. */
+  canTurn: boolean
   picks: IdeaKey[]
   more: IdeaKey[]
   subtitle: string
@@ -154,10 +206,10 @@ export interface Suggestion {
 export const MOST_CARDS = 7
 const USUAL = 6
 
-export function suggest(title: string): Suggestion {
+export function suggest(title: string, today = new Date(), lean?: Lean): Suggestion {
   const text = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim()
   const tokens = text.split(' ').filter(Boolean)
-  const year = text.match(/\b20\d\d\b/)?.[0] ?? ''
+  const { year, stage, note, canTurn } = readTime(text, today, lean)
   const find = (hit: (t: string, w: string) => boolean) => THEMES
     .map((theme) => ({ theme, at: Math.min(...theme.words.map((w) => (w.includes(' ') ? ` ${text} `.indexOf(` ${w} `) : tokens.some((t) => hit(t, w)) ? text.indexOf(tokens.find((t) => hit(t, w))!) : -1)).map((i) => (i < 0 ? Infinity : i))) }))
     .filter((m) => m.at < Infinity)
@@ -166,10 +218,18 @@ export function suggest(title: string): Suggestion {
     const guesses = find(nearly).filter((g) => !found.some((f) => f.theme === g.theme))
     found = [...found, ...guesses]
   }
-  // "2028" alone means a new year; "Our wedding 2028" is still only a wedding.
-  if (year && !found.length) found.push({ theme: THEMES.find((t) => t.label === 'a new year')!, at: Infinity })
+  // A year alone is a subject; "Our wedding 2028" is still only a wedding.
+  if (year && found.every((f) => f.theme.broad && f.theme.label !== NEW_YEAR)) found.push({ theme: THEMES.find((t) => t.label === NEW_YEAR)!, at: Infinity })
+  if (stage === 'now' || stage === 'far') found = found.map((f) => (f.theme.label === NEW_YEAR ? { ...f, theme: stage === 'now' ? YEAR_NOW : YEAR_FAR } : f))
   // Particular subjects lead; "goals" or a year only fill the remaining places.
   found.sort((a, b) => Number(!!a.theme.broad) - Number(!!b.theme.broad) || a.at - b.at)
+  if (stage === 'back') {
+    // Plans and packing lists are no use for something already over: keep the subject, change the cards.
+    const past = found.filter((f) => !f.theme.broad).slice(0, 2).map((f) => f.theme)
+    const cards = [...new Set([...past.flatMap((t) => t.back ?? ['progress' as const]), ...LOOK_BACK.cards])]
+    const { surface, stickers } = past[0] ?? LOOK_BACK
+    return { about: [...past.map((t) => t.label), LOOK_BACK.label], year, note, canTurn, looksBack: true, picks: cards.slice(0, USUAL), more: cards.slice(USUAL, USUAL + 6), subtitle: LOOK_BACK.subtitle, surface, stickers }
+  }
   const themes = found.slice(0, 3).map((f) => f.theme)
   const lead = themes[0] ?? ANYTHING
 
@@ -177,7 +237,7 @@ export function suggest(title: string): Suggestion {
   const order: IdeaKey[] = []
   while (queues.some((q) => q.cards.length)) for (const q of queues) for (const key of q.cards.splice(0, q.take)) if (!order.includes(key)) order.push(key)
   const more = [...order.slice(USUAL), ...ANYTHING.cards.filter((k) => !order.includes(k))].slice(0, 6)
-  return { about: themes.map((t) => t.label), year, picks: order.slice(0, USUAL), more, subtitle: lead.subtitle, surface: lead.surface, stickers: lead.stickers }
+  return { about: themes.map((t) => t.label), year, note, canTurn, looksBack: false, picks: order.slice(0, USUAL), more, subtitle: lead.subtitle, surface: lead.surface, stickers: lead.stickers }
 }
 
 /* ---------- Laying out the page ---------- */

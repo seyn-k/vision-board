@@ -2,7 +2,7 @@ import { ArrowRight, Check, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { motion, type Variants } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { STARTERS, makePhoto, makeSticker, type StarterKey } from '../data/boards'
-import { IDEAS, MOST_CARDS, buildSmart, suggest, titled, type IdeaKey } from '../data/smart'
+import { IDEAS, MOST_CARDS, buildSmart, suggest, titled, type IdeaKey, type Lean } from '../data/smart'
 import { requestSync, useAccount } from '../cloud/account'
 import { local } from '../lib/db'
 import { uid } from '../lib/random'
@@ -43,8 +43,9 @@ function NewBoard({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('')
   const [swaps, setSwaps] = useState<Partial<Record<IdeaKey, boolean>>>({})
   const docs = useMemo(() => Object.fromEntries((Object.keys(STARTERS) as StarterKey[]).map((k) => [k, STARTERS[k].build()])) as Record<StarterKey, BoardDoc>, [])
+  const [lean, setLean] = useState<Lean>()
   const typed = name.trim()
-  const idea = useMemo(() => suggest(typed), [typed])
+  const idea = useMemo(() => suggest(typed, new Date(), lean), [typed, lean])
   const offered = [...idea.picks, ...idea.more]
   const cards = offered.filter((k) => swaps[k] ?? idea.picks.includes(k)).slice(0, MOST_CARDS)
   // Rebuilt only when the cards change, so the paper does not flicker with every letter typed.
@@ -60,12 +61,13 @@ function NewBoard({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Start a new board" onClose={onClose} wide>
       <form onSubmit={(e) => { e.preventDefault(); go() }}>
-        <Field label="What is it for?"><input type="text" data-autofocus className="text-input" aria-label="Board name" placeholder="My 2027 resolution" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></Field>
+        <Field label="What is it for?"><input type="text" data-autofocus className="text-input" aria-label="Board name" placeholder="My 2027 resolution" value={name} maxLength={60} onChange={(e) => { setName(e.target.value); setLean(undefined) }} /></Field>
         <section className="smart" data-on={pick === 'smart' || undefined} aria-label="Made for your title">
           {typed ? <>
             <button type="button" className="starter" aria-pressed={pick === 'smart'} onClick={() => setChosen('smart')}><Miniature doc={smartDoc} /><b><WandSparkles size={17} /> Made for your title</b></button>
             <div>
-              <p aria-live="polite">{idea.about.length ? <>Cards picked for <b>{new Intl.ListFormat('en').format(idea.about)}</b>.</> : 'We could not tell what this title is about, so here is a set that suits most boards.'} Tap to add or remove.</p>
+              <p aria-live="polite">{idea.note && `${idea.note} `}{idea.about.length ? <>Cards picked for <b>{new Intl.ListFormat('en').format(idea.about)}</b>.</> : 'We could not tell what this title is about, so here is a set that suits most boards.'} Tap to add or remove.</p>
+              {idea.canTurn && <button type="button" className="smart-turn" onClick={() => { setLean(idea.looksBack ? 'ahead' : 'back'); setSwaps({}); setChosen('smart') }}>{idea.looksBack ? 'Plan ahead instead' : 'Look back instead'}</button>}
               <div className="chips" role="group" aria-label="Cards on this page">
                 {offered.map((k) => { const on = cards.includes(k); return <button key={k} type="button" className="chip" aria-pressed={on} disabled={!on && cards.length >= MOST_CARDS} onClick={() => { setSwaps({ ...swaps, [k]: !on }); setChosen('smart') }}>{on ? <Check size={14} /> : <Plus size={14} />} {IDEAS[k].label}</button> })}
               </div>
