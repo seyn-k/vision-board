@@ -12,14 +12,13 @@ import type { BoardEl } from '../types'
 import { ElementView } from './ElementView'
 import { canOpen } from './ImageLightbox'
 
-/** A plain click or Enter: photos and cards open large, the title opens its editor. With the editor already open, cards load into it instead. */
+/** A plain click or Enter: photos open large, cards and titles open their editor. While presenting, cards open large too. */
 export function activate(el: BoardEl) {
   const ui = useUi.getState()
-  if (el.type !== 'photo' && ui.panel === 'inspector') ui.select(el.id)
-  else if (canOpen(el)) ui.set({ lightboxId: el.id, panel: null })
+  if (canOpen(el, ui.presenting)) ui.set({ lightboxId: el.id, panel: null })
   else if (ui.presenting) return
   else if (el.type === 'photo') pickReplacement(el.id)
-  else ui.select(el.id, el.type === 'title' ? 'inspector' : undefined)
+  else ui.select(el.id, el.type === 'sticker' ? undefined : 'inspector')
 }
 
 const nameOf = (el: BoardEl) =>
@@ -34,7 +33,7 @@ export const BoardElement = memo(function BoardElement({ el, index, intro }: Pro
   const [entrance] = useState(intro)
   const tilt = useSpring(0, { stiffness: 240, damping: 15 })
   const drag = useRef<{ px: number; py: number; x: number; y: number; moved: boolean; held: boolean; lastX: number; hold?: ReturnType<typeof setTimeout> } | null>(null)
-  const still = presenting && !canOpen(el)
+  const still = presenting && !canOpen(el, true)
 
   const finish = () => {
     clearTimeout(drag.current?.hold)
@@ -104,8 +103,8 @@ export const BoardElement = memo(function BoardElement({ el, index, intro }: Pro
           </div>
         </motion.div>
       </motion.div>
-      {canOpen(el) && !presenting && (
-        <button type="button" className="photo-edit" tabIndex={-1} title={`Edit this ${el.type}`} aria-label={`Edit this ${el.type}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); useUi.getState().select(el.id, 'inspector') }}><Pencil size={15} /></button>
+      {el.type === 'photo' && el.src && !presenting && (
+        <button type="button" className="photo-edit" tabIndex={-1} title="Edit this photo" aria-label="Edit this photo" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); useUi.getState().select(el.id, 'inspector') }}><Pencil size={15} /></button>
       )}
     </div>
   )

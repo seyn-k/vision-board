@@ -21,8 +21,8 @@ const useWindow = () => {
 
 interface Cue { dir: number }
 type Viewable = PhotoEl | CardEl
-/** Photos and cards open large. The title, stickers and empty frames do not. */
-export const canOpen = (e: BoardEl): boolean => e.type === 'card' || (e.type === 'photo' && !!e.src)
+/** Photos always open large. Cards do so only while presenting; in the editor a click edits them. */
+export const canOpen = (e: BoardEl, presenting: boolean): boolean => (e.type === 'card' && presenting) || (e.type === 'photo' && !!e.src)
 
 function Picture({ el }: { el: PhotoEl }) {
   const img = useImageUrl(el.src, 'original')
@@ -30,7 +30,7 @@ function Picture({ el }: { el: PhotoEl }) {
   return <p className="print-note">{img.status === 'loading' ? 'Opening the photo' : img.status === 'failed' ? 'The photo has not loaded yet. Check your connection; we keep trying.' : 'This photo is no longer stored in the browser. Close this view and choose Replace photo.'}</p>
 }
 
-function Print({ el, cue, live, onStep }: { el: Viewable; cue: Cue; live: boolean; onStep: (d: number) => void }) {
+function Print({ el, cue, onStep }: { el: Viewable; cue: Cue; onStep: (d: number) => void }) {
   const win = useWindow()
   const photo = el.type === 'photo'
   const src = photo ? el.src! : el
@@ -53,7 +53,7 @@ function Print({ el, cue, live, onStep }: { el: Viewable; cue: Cue; live: boolea
     <motion.figure className={photo ? 'print' : 'print print-paper'} custom={cue} variants={variants} initial="enter" animate="rest" exit="leave" transition={{ type: 'spring', stiffness: 210, damping: 27 }}
       style={{ width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2 - 10 }} drag="x" dragSnapToOrigin dragElastic={0.5} dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={(_, i) => { if (Math.abs(i.offset.x) > 80 || Math.abs(i.velocity.x) > 500) onStep(i.offset.x < 0 ? 1 : -1) }}>
-      {photo ? <Picture el={el} /> : <div style={{ width: el.w, height: el.h, transform: `scale(${k})`, transformOrigin: '0 0' }}><ElementView el={el} live={live} /></div>}
+      {photo ? <Picture el={el} /> : <div style={{ width: el.w, height: el.h, transform: `scale(${k})`, transformOrigin: '0 0' }}><ElementView el={el} /></div>}
     </motion.figure>
   )
 }
@@ -62,7 +62,7 @@ export function ImageLightbox() {
   const id = useUi((s) => s.lightboxId)
   const presenting = useUi((s) => s.presenting)
   const elements = useBoard((s) => s.doc?.elements)
-  const items = (elements ?? []).filter((e): e is Viewable => canOpen(e))
+  const items = (elements ?? []).filter((e): e is Viewable => canOpen(e, presenting))
   const at = items.findIndex((p) => p.id === id)
   const el = items[at]
   const kind = el?.type ?? 'photo'
@@ -97,7 +97,7 @@ export function ImageLightbox() {
   return (
     <div className="lightbox" data-open={open || undefined} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={open ? `${kind[0].toUpperCase()}${kind.slice(1)} viewer` : undefined}>
       <AnimatePresence>{open && <motion.div key="veil" className="veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} onClick={close} />}</AnimatePresence>
-      <AnimatePresence custom={cue}>{el && <Print key={el.id} el={el} cue={cue} live={!presenting} onStep={step} />}</AnimatePresence>
+      <AnimatePresence custom={cue}>{el && <Print key={el.id} el={el} cue={cue} onStep={step} />}</AnimatePresence>
       <AnimatePresence>
         {open && (
           <motion.div key="chrome" className="lightbox-chrome" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.15 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>

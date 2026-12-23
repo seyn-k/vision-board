@@ -7,7 +7,6 @@ import { useBoard } from '../state/boardStore'
 import { useUi } from '../state/uiStore'
 import type { BoardEl } from '../types'
 import { IconButton } from './controls'
-import { canOpen } from './ImageLightbox'
 
 export function duplicateSelected(id: string) {
   const copy = useBoard.getState().duplicate(id)
@@ -20,7 +19,7 @@ export function removeSelected(id: string) {
 
 function Bar({ el }: { el: BoardEl }) {
   const b = bounds(el)
-  const width = el.type === 'photo' ? 330 : el.type === 'card' ? 252 : 214
+  const width = el.type === 'photo' ? 330 : 214
   const left = useTransform(() => clamp(((b.left + b.right) / 2) * vk.get() + vx.get() - width / 2, 8, Math.max(8, innerWidth - width - 8)))
   const top = useTransform(() => {
     const above = b.top * vk.get() + vy.get() - 60
@@ -32,8 +31,8 @@ function Bar({ el }: { el: BoardEl }) {
   return (
     <motion.div className="context-bar" role="toolbar" aria-label="Selected item" style={{ left, top, width }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
       <IconButton label="Edit" onClick={() => ui.select(el.id, 'inspector')}><Pencil /></IconButton>
-      {(el.type === 'photo' || el.type === 'card') && <IconButton label="View large" disabled={!canOpen(el)} onClick={() => ui.set({ lightboxId: el.id, panel: null })}><Maximize2 /></IconButton>}
       {el.type === 'photo' && <>
+        <IconButton label="View large" disabled={!el.src} onClick={() => ui.set({ lightboxId: el.id, panel: null })}><Maximize2 /></IconButton>
         <IconButton label="Crop" disabled={!el.src} onClick={() => ui.set({ cropId: el.id })}><Crop /></IconButton>
         <IconButton label={el.src ? 'Replace photo' : 'Choose photo'} onClick={() => pickReplacement(el.id)}><ImageUp /></IconButton>
       </>}
