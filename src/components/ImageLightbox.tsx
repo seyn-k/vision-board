@@ -43,7 +43,7 @@ function Print({ el, cue, onStep }: { el: PhotoEl; cue: Cue; onStep: (d: number)
     <motion.figure className="print" custom={cue} variants={variants} initial="enter" animate="rest" exit="leave" transition={{ type: 'spring', stiffness: 210, damping: 27 }}
       style={{ width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2 - 10 }} drag="x" dragSnapToOrigin dragElastic={0.5} dragConstraints={{ left: 0, right: 0 }}
       onDragEnd={(_, i) => { if (Math.abs(i.offset.x) > 80 || Math.abs(i.velocity.x) > 500) onStep(i.offset.x < 0 ? 1 : -1) }}>
-      {img.status === 'ready' ? <img src={img.url} alt={el.caption || 'Photograph'} draggable={false} style={{ filter: TONES[el.tone].css }} /> : <p className="print-note">{img.status === 'loading' ? 'Opening the photo' : 'This photo is no longer stored in the browser. Close this view and choose Replace photo.'}</p>}
+      {img.status === 'ready' ? <img src={img.url} alt={el.caption || 'Photograph'} draggable={false} style={{ filter: TONES[el.tone].css }} /> : <p className="print-note">{img.status === 'loading' ? 'Opening the photo' : img.status === 'failed' ? 'The photo has not loaded yet. Check your connection; we keep trying.' : 'This photo is no longer stored in the browser. Close this view and choose Replace photo.'}</p>}
     </motion.figure>
   )
 }

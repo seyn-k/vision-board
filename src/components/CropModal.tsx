@@ -37,7 +37,7 @@ function Cropper({ el }: { el: PhotoEl }) {
       <div className="crop-stage">
         {img.status === 'ready' ? (
           <ReactCrop crop={crop} aspect={aspect} minWidth={24} minHeight={24} keepSelection ruleOfThirds onChange={(_, p) => setCrop(p)}><img src={img.url} alt="Photo being cropped" draggable={false} /></ReactCrop>
-        ) : <p className="note">{img.status === 'loading' ? 'Opening the photo' : 'This photo is no longer stored in the browser.'}</p>}
+        ) : <p className="note">{img.status === 'loading' ? 'Opening the photo' : img.status === 'failed' ? 'The photo has not loaded yet. Check your connection; we keep trying.' : 'This photo is no longer stored in the browser.'}</p>}
       </div>
       <Chips label="Shape" value={shape} options={SHAPES} onChange={pick} />
       <div className="btn-row"><button type="button" className="btn" onClick={() => { setShape('free'); setCrop(FULL) }}>Use whole photo</button><button type="button" className="btn btn-primary" disabled={img.status !== 'ready'} onClick={apply}>Apply crop</button></div>

@@ -5,19 +5,23 @@ export type ExportFormat = 'png' | 'pdf'
 
 const slug = (s: string) => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'vision-board'
 
-async function settled(node: HTMLElement) {
+/** Raised instead of quietly exporting a page with blank photos. */
+export class PhotosPending extends Error {
+  constructor(readonly count: number) { super('Some photos have not loaded.') }
+}
+
+async function settled(node: HTMLElement, allowMissing: boolean) {
   await document.fonts.ready
   const until = Date.now() + 15000
-  while (node.querySelector('[data-loading]')) {
-    if (Date.now() > until) throw new Error('Some photos took too long to load. Please try again.')
-    await new Promise((r) => setTimeout(r, 60))
-  }
+  while (!allowMissing && node.querySelector('[data-loading]') && Date.now() < until) await new Promise((r) => setTimeout(r, 60))
+  const pending = node.querySelectorAll('[data-loading], [data-failed]').length
+  if (pending && !allowMissing) throw new PhotosPending(pending)
   await Promise.all([...node.querySelectorAll('img')].map((i) => i.decode().catch(() => {})))
 }
 
 /** Rasterises a StaticBoard node, which uses the same components as the editor canvas. */
-export async function exportBoard(node: HTMLElement, doc: BoardDoc, format: ExportFormat, scale: number) {
-  await settled(node)
+export async function exportBoard(node: HTMLElement, doc: BoardDoc, format: ExportFormat, scale: number, allowMissing = false) {
+  await settled(node, allowMissing)
   const canvas = await toCanvas(node, { pixelRatio: scale, width: doc.size.w, height: doc.size.h, preferredFontFormat: 'woff2', skipAutoScale: true, timeout: 60000 })
   let blob: Blob | null
   if (format === 'png') blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { ImageRef } from '../types'
 import { downloadPhoto } from '../cloud/supabase'
-import { local } from './db'
+import { local, type LocalStore } from './db'
 import { uid } from './random'
+import { Gone, retry } from './retry'
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const ACCEPT = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
@@ -10,19 +11,29 @@ const PREVIEW_MAX = 1600
 
 interface Urls { preview: string; original: string }
 const cache = new Map<string, Promise<Urls>>()
+/** Finished downloads, so a photo seen before appears without a flicker. */
+const loaded = new Map<string, Urls>()
+const isAsset = (key: string) => key.startsWith('/')
 
 const toUrls = (i: { preview: Blob; original: Blob }): Urls => {
   const original = URL.createObjectURL(i.original)
   return { original, preview: i.preview === i.original ? original : URL.createObjectURL(i.preview) }
 }
 
-async function fetchPhoto(id: string) {
-  const store = local()
+async function fetchAsset(path: string) {
+  const r = await fetch(import.meta.env.BASE_URL + path.slice(1))
+  if (r.status === 404) throw new Gone('This picture is no longer on the site.')
+  if (!r.ok) throw new Error(`The site answered ${r.status}.`)
+  const blob = await r.blob()
+  return toUrls({ preview: blob, original: blob })
+}
+
+async function fetchPhoto(store: LocalStore, id: string) {
   const have = await store.getImage(id)
   if (have) return toUrls(have)
-  if (!store.owner) throw new Error('This photo is no longer stored in the browser.')
+  if (!store.owner) throw new Gone('This photo is no longer stored in the browser.')
   // Added on another device: fetch it once, then keep it here.
-  const blob = await downloadPhoto(store.owner, id)
+  const blob = await downloadPhoto(store.owner, id).catch((e) => { throw String(e?.statusCode ?? e?.status) === '404' ? new Gone('This photo is no longer in the account.') : e })
   const bmp = await createImageBitmap(blob)
   const img = { id, original: blob, preview: blob, w: bmp.width, h: bmp.height, createdAt: Date.now(), uploaded: true }
   bmp.close()
@@ -30,20 +41,25 @@ async function fetchPhoto(id: string) {
   return toUrls(img)
 }
 
-function load(id: string) {
-  let p = cache.get(id)
+function load(key: string) {
+  let p = cache.get(key)
   if (!p) {
-    p = fetchPhoto(id)
-    p.catch(() => cache.delete(id))
-    cache.set(id, p)
+    const store = local()
+    p = retry(() => (isAsset(key) ? fetchAsset(key) : fetchPhoto(store, key)))
+    cache.set(key, p)
+    p.then((u) => cache.get(key) === p && loaded.set(key, u), (e) => { console.warn('Photo did not load', e); if (cache.get(key) === p) cache.delete(key) })
   }
   return p
 }
 
 /** Forgets loaded photos, so nothing stays readable after someone signs out. */
 export function clearPhotos() {
-  for (const p of cache.values()) p.then((u) => { URL.revokeObjectURL(u.preview); URL.revokeObjectURL(u.original) }, () => {})
-  cache.clear()
+  for (const [key, p] of cache) {
+    if (isAsset(key)) continue
+    p.then((u) => { URL.revokeObjectURL(u.preview); URL.revokeObjectURL(u.original) }, () => {})
+    cache.delete(key)
+    loaded.delete(key)
+  }
 }
 
 /** Stores the untouched original plus a lighter copy that keeps the board quick to move around. */
@@ -76,24 +92,38 @@ export async function ingest(file: File): Promise<ImageRef> {
     const full = e instanceof DOMException && e.name === 'QuotaExceededError'
     throw new Error(full ? 'Browser storage is full. Remove some photos or boards, then try again.' : `${file.name} could not be stored in this browser.`)
   }
-  cache.set(img.id, Promise.resolve(toUrls(img)))
+  const urls = toUrls(img)
+  cache.set(img.id, Promise.resolve(urls))
+  loaded.set(img.id, urls)
   void navigator.storage?.persist?.().catch(() => {})
   return { kind: 'stored', id: img.id, w, h }
 }
 
-export type ImageState = { status: 'loading' | 'missing'; url: null } | { status: 'ready'; url: string }
+/** `missing` photos are gone for good; `failed` ones are still being tried now and then. */
+export type ImageState = { status: 'loading' | 'missing' | 'failed'; url: null } | { status: 'ready'; url: string }
+const TRY_AGAIN = 20_000
 
 export function useImageUrl(src: ImageRef | null, quality: 'preview' | 'original' = 'preview'): ImageState {
-  const key = src?.kind === 'stored' ? src.id : null
-  const [got, setGot] = useState<{ key: string; urls: Urls | null } | null>(null)
+  const key = !src ? null : src.kind === 'stored' ? src.id : src.url
+  const [got, setGot] = useState<{ key: string; result: Urls | 'missing' | 'failed' } | null>(null)
   useEffect(() => {
     if (!key) return
     let live = true
-    load(key).then((urls) => live && setGot({ key, urls }), () => live && setGot({ key, urls: null }))
-    return () => { live = false }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const attempt = () => {
+      clearTimeout(timer)
+      load(key).then((result) => live && setGot({ key, result }), (e) => {
+        if (!live) return
+        setGot({ key, result: e instanceof Gone ? 'missing' : 'failed' })
+        if (!(e instanceof Gone)) timer = setTimeout(attempt, TRY_AGAIN)
+      })
+    }
+    attempt()
+    addEventListener('online', attempt)
+    return () => { live = false; clearTimeout(timer); removeEventListener('online', attempt) }
   }, [key])
-  if (!src) return { status: 'missing', url: null }
-  if (src.kind === 'asset') return { status: 'ready', url: import.meta.env.BASE_URL + src.url.replace(/^\//, '') }
-  if (got?.key !== key) return { status: 'loading', url: null }
-  return got.urls ? { status: 'ready', url: got.urls[quality] } : { status: 'missing', url: null }
+  if (!key) return { status: 'missing', url: null }
+  const result = got?.key === key ? got.result : loaded.get(key)
+  if (!result) return { status: 'loading', url: null }
+  return typeof result === 'string' ? { status: result, url: null } : { status: 'ready', url: result[quality] }
 }

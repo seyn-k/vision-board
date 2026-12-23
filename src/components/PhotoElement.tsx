@@ -31,10 +31,10 @@ export const PhotoElement = memo(function PhotoElement({ el }: { el: PhotoEl }) 
   }
   return (
     <StampFrame w={el.w} h={el.h} edge={EDGE[el.frame]} seed={el.id} paper={el.paper} texture={el.frame === 'torn' ? 'fibre' : 'grain'}>
-      <div data-photo={el.id} data-loading={img.status === 'loading' || undefined} className="photo-window" style={{ left: side, top: side, width: w, height: h, clipPath: torn }}>
+      <div data-photo={el.id} data-loading={img.status === 'loading' || undefined} data-failed={img.status === 'failed' || undefined} className="photo-window" style={{ left: side, top: side, width: w, height: h, clipPath: torn }}>
         {picture}
         {!el.src && <div className="photo-empty" style={{ fontSize: 25 * u }}><Camera size={36 * u} strokeWidth={1.3} /><span>add a photo</span></div>}
-        {el.src && img.status === 'missing' && <div className="photo-empty" style={{ fontSize: 22 * u }}><ImageOff size={32 * u} strokeWidth={1.3} /><span>photo not found</span></div>}
+        {el.src && (img.status === 'missing' || img.status === 'failed') && <div className="photo-empty" style={{ fontSize: 22 * u }}><ImageOff size={32 * u} strokeWidth={1.3} /><span>{img.status === 'failed' ? 'waiting for a connection' : 'photo not found'}</span></div>}
         <div className="photo-gloss" />
       </div>
       {el.caption && (
