@@ -44,8 +44,8 @@ function TopBar({ onLeave }: { onLeave: () => void }) {
     <motion.header className="topbar" initial={{ y: -80 }} animate={{ y: 0 }} exit={{ y: -80 }} transition={{ type: 'spring', stiffness: 240, damping: 28 }}>
       <div className="slip"><IconButton label="All boards" onClick={onLeave}><ArrowLeft /></IconButton>
         <input className="board-name" aria-label="Board name" value={name} size={Math.max(8, Math.min(26, name.length))} onChange={(e) => useBoard.getState().patchDoc({ name: e.target.value }, 'name')} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /><SaveMark /></div>
-      <div className="slip"><AccountButton compact /><IconButton label="Board settings" active={panel === 'settings'} onClick={() => useUi.getState().set({ panel: panel === 'settings' ? null : 'settings', selectedId: null })}><Settings2 /></IconButton>
-        <button type="button" className="btn btn-primary" onClick={() => present(true)}><Play size={16} /> Present</button></div>
+      <div className="slip shrink-0"><AccountButton compact /><IconButton label="Board settings" active={panel === 'settings'} onClick={() => useUi.getState().set({ panel: panel === 'settings' ? null : 'settings', selectedId: null })}><Settings2 /></IconButton>
+        <button type="button" className="btn btn-primary present-btn" aria-label="Present" title="Present" onClick={() => present(true)}><Play size={16} /> <span>Present</span></button></div>
     </motion.header>
   )
 }
