@@ -300,6 +300,8 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--color-ro
 .shelf-page { grid-column: 1 / -1; box-shadow: 0 2px 3px rgb(60 35 15 / 0.25), 0 16px 28px -14px rgb(60 35 15 / 0.55); transition: transform 0.28s cubic-bezier(.2, .8, .3, 1); }
 .shelf-page:hover { transform: translateY(-6px) rotate(-1deg); }
 .shelf li b { display: block; line-height: 1.2; }
+/* Sits on the wall, not on paper. Hovering gives it a light background, where the red shows. */
+.shelf li .icon-btn:not(:hover) { color: var(--on-wall); }
 .shelf li span { color: var(--on-wall-soft); font-size: 15px; }
 
 @media (max-width: 1000px) {
