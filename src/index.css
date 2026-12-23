@@ -252,8 +252,9 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--color-ro
 .lb-caption { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #fdf3df; font-family: var(--script); font-size: 30px; line-height: 1.1; }
 .lb-caption span { display: block; padding: 0 20px; }
 .lb-caption small { font-family: 'Alegreya Sans', sans-serif; font-size: 16px; opacity: 0.85; }
-.leave-present { position: fixed; right: 18px; top: 18px; z-index: 30; opacity: 0.3; }
-.leave-present:hover, .leave-present:focus-visible { opacity: 1; }
+.leave-present, .present-music { position: fixed; right: 18px; top: 18px; z-index: 30; opacity: 0.3; }
+.present-music { right: 74px; }
+.leave-present:hover, .leave-present:focus-visible, .present-music:hover, .present-music:focus-visible { opacity: 1; }
 
 .toasts { @apply pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-4; top: 74px; }
 .toast { @apply pointer-events-auto rounded px-5 py-2 text-left font-medium; max-width: 480px; background: #dde3cf; color: #38452c; box-shadow: var(--slip-shadow); }
@@ -329,6 +330,10 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--color-ro
 /* Narrow phones: the play icon alone leaves room for the board name. */
 @media (max-width: 519px) {
   .present-btn { width: 40px; padding: 0; }
+  /* Hangs below the bar, so the board name keeps its room. */
+  .topbar { position: fixed; }
+  .topbar .slip { position: static; }
+  .topbar .music-btn { position: absolute; right: 8px; top: calc(100% - 2px); width: 40px; height: 40px; background: var(--light); box-shadow: 0 4px 12px -5px rgb(20 10 4 / 0.6); }
   .present-btn span, .look-btn span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

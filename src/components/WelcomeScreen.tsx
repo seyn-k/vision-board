@@ -15,6 +15,7 @@ import type { BoardDoc, BoardEl, BoardRecord } from '../types'
 import { AccountButton, CopyOffer, LookButton } from './AccountDialogs'
 import { AmbientLayer } from './AmbientLayer'
 import { Dialog, Field, IconButton } from './controls'
+import { MusicButton } from './MusicButton'
 import { ElementView, StaticBoard } from './ElementView'
 
 const rise: Variants = { off: { opacity: 0, y: 40 }, on: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 110, damping: 18 } } }
@@ -121,7 +122,7 @@ export function WelcomeScreen() {
   return (
     <div className="welcome">
       <AmbientLayer on />
-      <div className="account-corner"><LookButton /><AccountButton /></div>
+      <div className="account-corner"><MusicButton className="btn" /><LookButton /><AccountButton /></div>
       <motion.main initial="off" animate="on" transition={{ staggerChildren: 0.12, delayChildren: 0.1 }}>
         <section className="hero">
           <div className="hero-words">

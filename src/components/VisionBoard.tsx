@@ -16,6 +16,7 @@ import { CropModal } from './CropModal'
 import { ExportManager } from './ExportManager'
 import { FloatingToolbar, manualSave } from './FloatingToolbar'
 import { ImageLightbox } from './ImageLightbox'
+import { MusicButton } from './MusicButton'
 import { Inspector } from './Inspector'
 import { CardLibrary, StickerLibrary } from './StickerLibrary'
 import { VisionBoardCanvas } from './VisionBoardCanvas'
@@ -44,7 +45,7 @@ function TopBar({ onLeave }: { onLeave: () => void }) {
     <motion.header className="topbar" initial={{ y: -80 }} animate={{ y: 0 }} exit={{ y: -80 }} transition={{ type: 'spring', stiffness: 240, damping: 28 }}>
       <div className="slip"><IconButton label="All boards" onClick={onLeave}><ArrowLeft /></IconButton>
         <input className="board-name" aria-label="Board name" value={name} size={Math.max(8, Math.min(26, name.length))} onChange={(e) => useBoard.getState().patchDoc({ name: e.target.value }, 'name')} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /><SaveMark /></div>
-      <div className="slip shrink-0"><AccountButton compact /><IconButton label="Board settings" active={panel === 'settings'} onClick={() => useUi.getState().set({ panel: panel === 'settings' ? null : 'settings', selectedId: null })}><Settings2 /></IconButton>
+      <div className="slip shrink-0"><MusicButton className="icon-btn" /><AccountButton compact /><IconButton label="Board settings" active={panel === 'settings'} onClick={() => useUi.getState().set({ panel: panel === 'settings' ? null : 'settings', selectedId: null })}><Settings2 /></IconButton>
         <button type="button" className="btn btn-primary present-btn" aria-label="Present" title="Present" onClick={() => present(true)}><Play size={16} /> <span>Present</span></button></div>
     </motion.header>
   )
@@ -135,6 +136,7 @@ export function VisionBoard() {
           {panel === 'settings' && <BoardSettings key="settings" />}
           {panel === 'export' && <ExportManager key="export" />}
         </AnimatePresence>
+        {presenting && <MusicButton className="round-btn present-music" />}
         {presenting && <button type="button" className="round-btn leave-present" aria-label="Leave presentation" title="Leave presentation (Esc)" onClick={() => present(false)}><X /></button>}
       </div>
       <ImageLightbox />

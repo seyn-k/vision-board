@@ -6,6 +6,7 @@ import { VisionBoard } from './components/VisionBoard'
 import { WelcomeScreen } from './components/WelcomeScreen'
 import { local } from './lib/db'
 import { fontsReady } from './lib/fonts'
+import { startMusic } from './music/player'
 import { applyRescue, lastOpenId, openSaved, startAutosave } from './state/autosave'
 import { useBoard } from './state/boardStore'
 import { useUi } from './state/uiStore'
@@ -20,6 +21,7 @@ function Toasts() {
 }
 
 export function App() {
+  useEffect(startMusic, [])
   const open = useBoard((s) => !!s.doc)
   const [ready, setReady] = useState(false)
   useEffect(() => {
