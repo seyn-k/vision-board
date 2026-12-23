@@ -44,7 +44,7 @@ button:disabled { cursor: default; opacity: 0.38; }
 button.card-check:hover { transform: scale(1.2) rotate(-6deg); }
 button.card-check { transition: transform 0.15s; }
 .card-grid, .card-dots, .card-frame { position: absolute; }
-.el .card-grid, .mini .card-grid { background-image: linear-gradient(rgb(110 82 55 / 0.13) 1px, transparent 1px), linear-gradient(90deg, rgb(110 82 55 / 0.13) 1px, transparent 1px); background-size: 16px 16px; }
+.el .card-grid, .mini .card-grid, .print .card-grid { background-image: linear-gradient(rgb(110 82 55 / 0.13) 1px, transparent 1px), linear-gradient(90deg, rgb(110 82 55 / 0.13) 1px, transparent 1px); background-size: 16px 16px; }
 .card-dots { background-image: radial-gradient(rgb(110 82 55 / 0.32) 1.1px, transparent 1.4px); background-size: 15px 15px; }
 .card-frame { border: 1px solid rgb(150 105 70 / 0.5); outline: 1px solid rgb(150 105 70 / 0.28); outline-offset: -5px; }
 .title-words { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; }
@@ -215,6 +215,7 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: #a45450; flex:
 .veil { position: absolute; inset: 0; background: rgb(43 29 18 / 0.78); backdrop-filter: blur(9px); }
 .print { position: absolute; left: 50%; top: 50%; background: #fdf8ec; box-shadow: 0 0 0 10px #fdf8ec, 0 40px 90px -10px rgb(20 10 4 / 0.7); cursor: grab; touch-action: none; }
 .print img { width: 100%; height: 100%; display: block; }
+.print-paper { background: none; box-shadow: none; }
 .print-note { @apply grid h-full place-items-center p-6 text-center text-ink-soft; }
 .round-btn { @apply grid size-12 place-items-center rounded-full; background: rgb(253 248 236 / 0.94); color: var(--color-ink); box-shadow: 0 6px 20px -6px rgb(20 10 4 / 0.7); transition: transform 0.18s, background 0.18s; }
 .round-btn:hover { background: #fff; transform: scale(1.07); }
