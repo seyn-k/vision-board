@@ -142,6 +142,8 @@ async function start() {
 export async function tidyOnline() {
   const user = useAccount.getState().user
   if (!user || !(await syncNow()) || (await local().unsynced())) return
+  // Loaded late: sharing itself needs this file.
+  await import('./share').then((s) => s.sweepShared()).catch((e) => console.warn('Shared photo clean-up skipped', e))
   await sweepOnlinePhotos(user.id, new Set((await local().listBoards()).flatMap((b) => imageIds(b.doc))))
 }
 
@@ -166,6 +168,7 @@ export async function deleteAccount() {
   try {
     clearTimeout(timer)
     await running
+    await (await import('./share')).clearAllShared()
     await eraseAccount(user.id)
     await supabase!.auth.signOut({ scope: 'local' })
     await become(null)

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type Panel = 'inspector' | 'cards' | 'stickers' | 'decor' | 'settings' | 'export' | null
+export type Panel = 'inspector' | 'cards' | 'stickers' | 'decor' | 'settings' | 'export' | 'share' | null
 export interface Toast { id: number; text: string; tone: 'ok' | 'error' }
 
 interface UiState {

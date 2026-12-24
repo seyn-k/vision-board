@@ -1,7 +1,8 @@
-import { Download, Flower2, ImagePlus, Paperclip, Redo2, Save, Scan, StickyNote, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Download, Flower2, ImagePlus, Link2, Paperclip, Redo2, Save, Scan, StickyNote, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { syncNow, useAccount } from '../cloud/account'
+import { supabase } from '../cloud/supabase'
 import { pickPhotos } from '../lib/photoActions'
 import { view } from '../lib/view'
 import { saveNow } from '../state/autosave'
@@ -47,6 +48,7 @@ export function FloatingToolbar() {
         <i />
         <Tool label="Save" onClick={() => void manualSave()}><Save /></Tool>
         <Tool label="Export" short="export" active={panel === 'export'} onClick={open('export')}><Download /></Tool>
+        {supabase && <Tool label="Share a link" short="share" active={panel === 'share'} onClick={open('share')}><Link2 /></Tool>}
       </div>
     </motion.div>
   )

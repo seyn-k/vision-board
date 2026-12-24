@@ -16,6 +16,7 @@ import { CropModal } from './CropModal'
 import { ExportManager } from './ExportManager'
 import { FloatingToolbar, manualSave } from './FloatingToolbar'
 import { ImageLightbox } from './ImageLightbox'
+import { SharePanel } from './SharePanel'
 import { MusicButton } from './MusicButton'
 import { Inspector } from './Inspector'
 import { CardLibrary, StickerLibrary } from './StickerLibrary'
@@ -135,6 +136,7 @@ export function VisionBoard() {
           {panel === 'inspector' && selectedId && <Inspector key="inspector" />}
           {panel === 'settings' && <BoardSettings key="settings" />}
           {panel === 'export' && <ExportManager key="export" />}
+          {panel === 'share' && <SharePanel key="share" />}
         </AnimatePresence>
         {presenting && <MusicButton className="round-btn present-music" />}
         {presenting && <button type="button" className="round-btn leave-present" aria-label="Leave presentation" title="Leave presentation (Esc)" onClick={() => present(false)}><X /></button>}

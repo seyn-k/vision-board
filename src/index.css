@@ -254,6 +254,11 @@ input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--color-ro
 .lb-caption small { font-family: 'Alegreya Sans', sans-serif; font-size: 16px; opacity: 0.85; }
 .leave-present, .present-music { position: fixed; right: 18px; top: 18px; z-index: 30; opacity: 0.3; }
 .present-music { right: 74px; }
+.shared-music { right: 18px; }
+.shared-note { @apply mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center gap-4 px-6; color: var(--on-wall, var(--color-ink)); }
+.shared-note h1 { font-size: 2rem; line-height: 1.15; }
+.shared-note .btn:not(.btn-primary) { color: var(--color-ink); }
+.share-link { @apply w-full rounded px-3 py-2; background: #fffdf8; border: 1px solid var(--color-line); color: var(--color-ink); }
 .leave-present:hover, .leave-present:focus-visible, .present-music:hover, .present-music:focus-visible { opacity: 1; }
 
 .toasts { @apply pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-4; top: 74px; }

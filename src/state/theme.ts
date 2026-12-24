@@ -14,6 +14,9 @@ const paint = (theme: Theme) => {
 export const useTheme = create<{ theme: Theme }>(() => ({ theme: stored() }))
 paint(useTheme.getState().theme)
 
+/** Wears a look for this page only, without changing what this person chose. */
+export const showTheme = (theme: Theme) => { paint(theme); useTheme.setState({ theme }) }
+
 export function setTheme(theme: Theme) {
   try { localStorage.setItem(KEY, theme) } catch { /* Still applies until the page closes. */ }
   paint(theme)

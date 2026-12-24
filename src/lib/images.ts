@@ -13,7 +13,9 @@ interface Urls { preview: string; original: string }
 const cache = new Map<string, Promise<Urls>>()
 /** Finished downloads, so a photo seen before appears without a flicker. */
 const loaded = new Map<string, Urls>()
-const isAsset = (key: string) => key.startsWith('/')
+/** Photos on a shared board come straight from its public folder. */
+const isRemote = (key: string) => /^https?:\/\//.test(key)
+const isAsset = (key: string) => key.startsWith('/') || isRemote(key)
 
 const toUrls = (i: { preview: Blob; original: Blob }): Urls => {
   const original = URL.createObjectURL(i.original)
@@ -21,8 +23,8 @@ const toUrls = (i: { preview: Blob; original: Blob }): Urls => {
 }
 
 async function fetchAsset(path: string) {
-  const r = await fetch(import.meta.env.BASE_URL + path.slice(1))
-  if (r.status === 404) throw new Gone('This picture is no longer on the site.')
+  const r = await fetch(isRemote(path) ? path : import.meta.env.BASE_URL + path.slice(1))
+  if (r.status === 404 || (isRemote(path) && r.status === 400)) throw new Gone('This picture is no longer on the site.')
   if (!r.ok) throw new Error(`The site answered ${r.status}.`)
   const blob = await r.blob()
   return toUrls({ preview: blob, original: blob })

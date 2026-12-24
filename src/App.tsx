@@ -2,10 +2,12 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { startAccount, tidyOnline } from './cloud/account'
 import { AccountDialogs } from './components/AccountDialogs'
+import { SharedBoard } from './components/SharedBoard'
 import { VisionBoard } from './components/VisionBoard'
 import { WelcomeScreen } from './components/WelcomeScreen'
 import { local } from './lib/db'
 import { fontsReady } from './lib/fonts'
+import { shareCode } from './lib/shared'
 import { startMusic } from './music/player'
 import { applyRescue, lastOpenId, openSaved, startAutosave } from './state/autosave'
 import { useBoard } from './state/boardStore'
@@ -20,7 +22,13 @@ function Toasts() {
   )
 }
 
-export function App() {
+const code = shareCode(location.hash)
+// A share link opened in a tab that already shows the app, or the other way round, starts afresh.
+addEventListener('hashchange', () => shareCode(location.hash) !== code && location.reload())
+
+export const App = () => (code ? <SharedBoard code={code} /> : <Studio />)
+
+function Studio() {
   useEffect(startMusic, [])
   const open = useBoard((s) => !!s.doc)
   const [ready, setReady] = useState(false)
